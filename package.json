@@ -7,9 +7,9 @@
     "db:migrate": "npm --prefix server run migrate",
     "db:seed": "npm --prefix server run seed",
     "dev:api": "npm --prefix server run dev",
-    "dev:web": "npm --prefix SRMS run dev",
-    "lint": "npm --prefix SRMS run lint && npm --prefix server run lint",
+    "dev:web": "npm --prefix frontend run dev",
+    "lint": "npm --prefix frontend run lint && npm --prefix server run lint",
     "test:api": "npm --prefix server test",
-    "build": "npm --prefix SRMS run build"
+    "build": "npm --prefix frontend run build"
   }
 }

@@ -1,4 +1,4 @@
-# SRMS Frontend (`SRMS/`)
+# SRMS Frontend (`frontend/`)
 
 React + Vite + Tailwind CSS frontend for the Student Record Management System monorepo.
 

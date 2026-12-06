@@ -6,7 +6,7 @@ A full-stack monorepo web application for managing student records, grades, acad
 
 ## Architecture
 
-- **Frontend (`SRMS/`)**: React 18, Vite 5, Tailwind CSS 3, React Router 6, Framer Motion
+- **Frontend (`frontend/`)**: React 18, Vite 5, Tailwind CSS 3, React Router 6, Framer Motion
 - **Backend (`server/`)**: Node.js 20, Express 4, PostgreSQL (`pg`), JWT (`jsonwebtoken`), `bcryptjs`, `zod` validation, `helmet`, `express-rate-limit`
 - **Database (`docker-compose.yml`)**: PostgreSQL 16 (`srms-postgres` on port `5433`) with SQL migrations (`server/db/migrations/`) and idempotent seed (`server/db/seed.js`)
 
@@ -28,7 +28,7 @@ A full-stack monorepo web application for managing student records, grades, acad
 │   │   ├── routes/           # /api/v1/{auth,admin,teacher,student,parent,reference}
 │   │   └── services/         # Shared academic & SQL ranking queries
 │   └── tests/                # node:test + supertest integration tests
-└── SRMS/
+└── frontend/
     ├── src/
     │   ├── components/       # DashboardLayout, ProtectedRoute, academic views, UI badges
     │   ├── context/          # AuthContext & JWT session hydration
@@ -49,7 +49,7 @@ A full-stack monorepo web application for managing student records, grades, acad
 
 ```bash
 npm --prefix server install
-npm --prefix SRMS ci
+npm --prefix frontend ci
 ```
 
 ### 2. Configure & Start PostgreSQL
@@ -84,9 +84,9 @@ All seeded accounts share the password `Password123!` (or use the **Quick Demo S
 ## Verification Scripts
 
 ```bash
-npm run lint      # ESLint across SRMS/ and server/
+npm run lint      # ESLint across frontend/ and server/
 npm run test:api  # Backend integration tests against PostgreSQL
-npm run build     # Production Vite bundle in SRMS/dist
+npm run build     # Production Vite bundle in frontend/dist
 ```
 
 ## Roadmap
