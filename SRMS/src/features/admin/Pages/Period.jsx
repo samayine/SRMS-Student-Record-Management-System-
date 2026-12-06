@@ -155,34 +155,36 @@ const Period = () => {
       </div>
 
       {/* Schedule Table */}
-      <table className="min-w-full bg-white border rounded-lg">
-        <thead>
-          <tr>
-            <th className="border p-2 font-bold">Day</th>
-            {timeSlots.map((slot, index) => (
-              <th key={index} className="border p-2 font-bold">
-                {slot}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Object.keys(schedule).map((day, index) => (
-            <tr key={index}>
-              <td className="border p-2 font-bold">{day}</td>
-              {schedule[day].map((period, idx) => (
-                <td
-                  key={idx}
-                  className="border p-2 text-center text-sm cursor-pointer hover:bg-blue-100"
-                  onClick={() => handleEditSchedule(day, idx)}
-                >
-                  {period || "-"}
-                </td>
+      <div className="overflow-x-auto">
+        <table className="min-w-full bg-white border rounded-lg">
+          <thead>
+            <tr>
+              <th className="border p-2 font-bold">Day</th>
+              {timeSlots.map((slot, index) => (
+                <th key={index} className="border p-2 font-bold whitespace-nowrap">
+                  {slot}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {Object.keys(schedule).map((day, index) => (
+              <tr key={index}>
+                <td className="border p-2 font-bold">{day}</td>
+                {schedule[day].map((period, idx) => (
+                  <td
+                    key={idx}
+                    className="border p-2 text-center text-sm cursor-pointer hover:bg-blue-100 whitespace-nowrap"
+                    onClick={() => handleEditSchedule(day, idx)}
+                  >
+                    {period || "-"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {/* Edit Schedule Modal */}
       {editingDay !== null && editingTimeSlot !== null && (

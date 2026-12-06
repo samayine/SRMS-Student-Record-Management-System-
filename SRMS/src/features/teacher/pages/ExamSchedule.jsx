@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import teacherAvatar from '../../../assets/teacher.png';
+import { FaSearch } from 'react-icons/fa';
 
 const ExamSchedule = () => {
   const allExams = {
@@ -27,79 +27,71 @@ const ExamSchedule = () => {
   });
 
   return (
-    <>
-      <div className="flex min-h-screen">
-        <div className="flex-1 bg-gray-100 p-6">
-          <header className="flex items-center justify-between mb-6">
-            <h1 className="text-2xl font-bold">Exam Schedule</h1>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search exam, room, or examiner..."
-              className="border border-gray-300 rounded-lg p-2 w-1/3"
-            />
-            <div className="flex items-center space-x-4">
-              <span>Mr. Jackson</span>
-              <img
-                src={teacherAvatar}
-                alt="Teacher avatar"
-                className="rounded-full w-10 h-10 object-cover border border-gray-200"
-              />
-            </div>
-          </header>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <label htmlFor="classSelect" className="text-sm font-semibold text-gray-700">
+            Class:
+          </label>
+          <select
+            id="classSelect"
+            className="border border-gray-300 rounded-lg px-3 py-2 bg-white text-sm"
+            value={selectedClass}
+            onChange={(e) => setSelectedClass(e.target.value)}
+          >
+            {Object.keys(allExams).map((className) => (
+              <option key={className} value={className}>{className}</option>
+            ))}
+          </select>
+        </div>
 
-          <div className="flex items-center mb-6">
-            <label htmlFor="classSelect" className="mr-4 font-bold">Select Class:</label>
-            <select
-              id="classSelect"
-              className="border border-gray-300 rounded-lg p-2"
-              value={selectedClass}
-              onChange={(e) => setSelectedClass(e.target.value)}
-            >
-              {Object.keys(allExams).map((className) => (
-                <option key={className} value={className}>{className}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="bg-white shadow-md rounded-lg p-4 overflow-x-auto">
-            <table className="min-w-full text-left">
-              <thead>
-                <tr className="border-b">
-                  <th className="p-3 text-gray-700">#</th>
-                  <th className="p-3 text-gray-700">Subject</th>
-                  <th className="p-3 text-gray-700">Date</th>
-                  <th className="p-3 text-gray-700">Time</th>
-                  <th className="p-3 text-gray-700">Location</th>
-                  <th className="p-3 text-gray-700">Examiner</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredExams.length === 0 ? (
-                  <tr>
-                    <td colSpan="6" className="p-4 text-center text-gray-500">
-                      No exams match your search filter.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredExams.map((exam, index) => (
-                    <tr key={`${exam.subject}-${exam.date}`} className="border-b">
-                      <td className="p-3">{index + 1}</td>
-                      <td className="p-3">{exam.subject}</td>
-                      <td className="p-3">{exam.date}</td>
-                      <td className="p-3">{exam.time}</td>
-                      <td className="p-3">{exam.location}</td>
-                      <td className="p-3">{exam.examiner}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+        <div className="relative w-full sm:w-72">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search exam, room, or examiner..."
+            className="border border-gray-300 rounded-lg py-2 pl-9 pr-3 w-full text-sm bg-white"
+          />
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
         </div>
       </div>
-    </>
+
+      <div className="bg-white shadow-sm border border-gray-200 rounded-xl p-4 overflow-x-auto">
+        <table className="min-w-full text-left text-sm">
+          <thead>
+            <tr className="border-b bg-gray-50">
+              <th className="p-3 text-gray-700 font-semibold">#</th>
+              <th className="p-3 text-gray-700 font-semibold">Subject</th>
+              <th className="p-3 text-gray-700 font-semibold">Date</th>
+              <th className="p-3 text-gray-700 font-semibold">Time</th>
+              <th className="p-3 text-gray-700 font-semibold">Location</th>
+              <th className="p-3 text-gray-700 font-semibold">Examiner</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredExams.length === 0 ? (
+              <tr>
+                <td colSpan="6" className="p-4 text-center text-gray-500">
+                  No exams match your search filter.
+                </td>
+              </tr>
+            ) : (
+              filteredExams.map((exam, index) => (
+                <tr key={`${exam.subject}-${exam.date}`} className="border-b hover:bg-gray-50">
+                  <td className="p-3">{index + 1}</td>
+                  <td className="p-3 font-medium text-gray-900">{exam.subject}</td>
+                  <td className="p-3">{exam.date}</td>
+                  <td className="p-3">{exam.time}</td>
+                  <td className="p-3">{exam.location}</td>
+                  <td className="p-3">{exam.examiner}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 };
 

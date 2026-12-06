@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { FaSearch } from 'react-icons/fa';
-import teacherAvatar from '../../../assets/teacher.png';
 
 const MAX_SCORES = {
   test1: 20,
@@ -70,21 +69,8 @@ const InputGrade = () => {
   });
 
   return (
-    <div className="flex min-h-screen">
-      <div className="flex-1 bg-gray-100 p-6">
-        <header className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-bold text-custom-blue">Input Grade</h1>
-          <div className="flex items-center space-x-4">
-            <span>Mr. Jackson</span>
-            <img
-              src={teacherAvatar}
-              alt="Teacher"
-              className="rounded-full w-10 h-10 object-cover"
-            />
-          </div>
-        </header>
-
-        <div className="bg-light-blue flex flex-wrap gap-4 mb-4 p-6 rounded-lg items-center justify-between">
+    <div className="space-y-4">
+      <div className="bg-light-blue flex flex-wrap gap-4 p-4 sm:p-6 rounded-xl items-center justify-between">
           <div className="flex flex-wrap gap-3">
             <select
               value={selectedClass}
@@ -203,7 +189,7 @@ const InputGrade = () => {
 
         {notification && (
           <div
-            className={`mt-4 p-3 text-center rounded ${
+            className={`p-3 text-center rounded-lg ${
               notification.startsWith('Error')
                 ? 'bg-red-100 text-red-700'
                 : 'bg-green-100 text-green-700'
@@ -212,7 +198,6 @@ const InputGrade = () => {
             {notification}
           </div>
         )}
-      </div>
     </div>
   );
 };
