@@ -1,82 +1,59 @@
 import { Routes, Route } from "react-router-dom";
+import {
+  FaHome,
+  FaClipboard,
+  FaCalendarAlt,
+  FaClock,
+  FaChartLine,
+  FaInfoCircle,
+} from "react-icons/fa";
+import DashboardLayout from "../../components/layout/DashboardLayout";
+import GradeResultsView from "../../components/academic/GradeResultsView";
+import WeeklyPeriodView from "../../components/academic/WeeklyPeriodView";
+import ExamScheduleView from "../../components/academic/ExamScheduleView";
+import PerformanceReportView from "../../components/academic/PerformanceReportView";
+import SchoolAboutView from "../../components/academic/SchoolAboutView";
+import NotFoundView from "../../components/academic/NotFoundView";
+import { STUDENT_PROFILE } from "../../data/mockAcademicData";
+import studentAvatar from "../../assets/Vector.png";
 import Dashboard from "./Pages/Dashboard";
-import GradeResult from "./Pages/GradeResult";
-import Period from "./Pages/Period";
-import Exams from "./Pages/ExamSchedule";
-import Performance from "./Pages/Performance";
-import About from "./Pages/About";
-import Sidebar from "./Components/Sidebar";
-import NoPage from "./Pages/NoPage";
-import PageLayout from "./Components/PageLayout";
+
+const STUDENT_NAV_ITEMS = [
+  { to: "/student", label: "Dashboard", icon: FaHome, end: true },
+  { to: "/student/grade", label: "Grade Result", icon: FaClipboard },
+  { to: "/student/period", label: "Period", icon: FaCalendarAlt },
+  { to: "/student/exams", label: "Exam Schedule", icon: FaClock },
+  { to: "/student/performance", label: "Performance", icon: FaChartLine },
+  { to: "/student/about", label: "About Us", icon: FaInfoCircle },
+];
 
 function StudentDashboard() {
-  const userName = "Abebe";
-
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      <Sidebar />
-      <div className="flex-1 ml-64 overflow-y-auto">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <PageLayout userName={userName} pageTitle="Dashboard">
-                <Dashboard />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/grade"
-            element={
-              <PageLayout userName={userName} pageTitle="Grade Result">
-                <GradeResult />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/period"
-            element={
-              <PageLayout userName={userName} pageTitle="Period">
-                <Period />
-              </PageLayout>
-            }
-          />
-
-          <Route
-            path="/exams"
-            element={
-              <PageLayout userName={userName} pageTitle="Exams Schedule">
-                <Exams />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/performance"
-            element={
-              <PageLayout userName={userName} pageTitle="Performance">
-                <Performance />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/about"
-            element={
-              <PageLayout userName={userName} pageTitle="About">
-                <About />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="*"
-            element={
-              <PageLayout userName={userName} pageTitle="Page Not Found">
-                <NoPage />
-              </PageLayout>
-            }
-          />
-        </Routes>
-      </div>
-    </div>
+    <DashboardLayout
+      roleLabel="Student"
+      userName={STUDENT_PROFILE.studentName}
+      avatarSrc={studentAvatar}
+      navItems={STUDENT_NAV_ITEMS}
+      accent="blue"
+    >
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/grade" element={<GradeResultsView />} />
+        <Route path="/period" element={<WeeklyPeriodView />} />
+        <Route path="/exams" element={<ExamScheduleView />} />
+        <Route
+          path="/performance"
+          element={<PerformanceReportView audience="student" />}
+        />
+        <Route path="/about" element={<SchoolAboutView />} />
+        <Route
+          path="*"
+          element={
+            <NotFoundView homePath="/student" portalName="student portal" />
+          }
+        />
+      </Routes>
+    </DashboardLayout>
   );
 }
 

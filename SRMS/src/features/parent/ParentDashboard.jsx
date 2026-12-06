@@ -1,83 +1,59 @@
 import { Routes, Route } from "react-router-dom";
+import {
+  FaHome,
+  FaClipboard,
+  FaCalendarAlt,
+  FaChartLine,
+  FaMoneyCheckAlt,
+  FaInfoCircle,
+} from "react-icons/fa";
+import DashboardLayout from "../../components/layout/DashboardLayout";
+import GradeResultsView from "../../components/academic/GradeResultsView";
+import ExamScheduleView from "../../components/academic/ExamScheduleView";
+import PerformanceReportView from "../../components/academic/PerformanceReportView";
+import SchoolAboutView from "../../components/academic/SchoolAboutView";
+import NotFoundView from "../../components/academic/NotFoundView";
+import { STUDENT_PROFILE } from "../../data/mockAcademicData";
+import studentAvatar from "../../assets/Vector.png";
 import Dashboard from "./Pages/Dashboard";
-import GradeResult from "./Pages/GradeResult";
-// import Report from "./Pages/Report";
-import Exams from "./Pages/ExamSchedule";
-import Performance from "./Pages/Performance";
-import About from "./Pages/About";
-
-import Sidebar from "./Components/Sidebar";
-import NoPage from "./Pages/NoPage";
-import PageLayout from "./Components/PageLayout";
 import PaymentStatus from "./Pages/PaymentStatus";
 
-function ParentDashboard() {
-  const userName = "Abebe";
+const PARENT_NAV_ITEMS = [
+  { to: "/parent", label: "Dashboard", icon: FaHome, end: true },
+  { to: "/parent/grade", label: "Grade Result", icon: FaClipboard },
+  { to: "/parent/exams", label: "Exam Schedule", icon: FaCalendarAlt },
+  { to: "/parent/performance", label: "Performance", icon: FaChartLine },
+  { to: "/parent/paymentstatus", label: "Payment Status", icon: FaMoneyCheckAlt },
+  { to: "/parent/about", label: "About Us", icon: FaInfoCircle },
+];
 
+function ParentDashboard() {
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      <Sidebar />
-      <div className="flex-1 ml-64 overflow-y-auto">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <PageLayout userName={userName} pageTitle="Dashboard">
-                <Dashboard />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/grade"
-            element={
-              <PageLayout userName={userName} pageTitle="Grade Result">
-                <GradeResult />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/exams"
-            element={
-              <PageLayout userName={userName} pageTitle="Exams Schedule">
-                <Exams />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/performance"
-            element={
-              <PageLayout userName={userName} pageTitle="Performance">
-                <Performance />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/about"
-            element={
-              <PageLayout userName={userName} pageTitle="About">
-                <About />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="/paymentstatus"
-            element={
-              <PageLayout userName={userName} pageTitle="Payment Status">
-                <PaymentStatus />
-              </PageLayout>
-            }
-          />
-          <Route
-            path="*"
-            element={
-              <PageLayout userName={userName} pageTitle="Page Not Found">
-                <NoPage />
-              </PageLayout>
-            }
-          />
-        </Routes>
-      </div>
-    </div>
+    <DashboardLayout
+      roleLabel="Parent"
+      userName={STUDENT_PROFILE.parentName}
+      avatarSrc={studentAvatar}
+      navItems={PARENT_NAV_ITEMS}
+      accent="blue"
+    >
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/grade" element={<GradeResultsView showClassComparison />} />
+        <Route path="/exams" element={<ExamScheduleView />} />
+        <Route
+          path="/performance"
+          element={<PerformanceReportView audience="parent" />}
+        />
+        <Route path="/paymentstatus" element={<PaymentStatus />} />
+        <Route path="/about" element={<SchoolAboutView showFooter />} />
+        <Route
+          path="*"
+          element={
+            <NotFoundView homePath="/parent" portalName="parent portal" />
+          }
+        />
+      </Routes>
+    </DashboardLayout>
   );
 }
 

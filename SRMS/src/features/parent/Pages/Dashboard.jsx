@@ -1,39 +1,27 @@
-import WelcomeBackCard from "../Components/WelcomeBackCard";
-import StudentInfoCard from "../Components/StudentInfoCard";
-import UpcomingEventsCard from "../Components/UpcomingEventsCard";
+import WelcomeBanner from "../../../components/academic/WelcomeBanner";
+import StudentSummaryCards from "../../../components/academic/StudentSummaryCards";
+import UpcomingEventsCarousel from "../../../components/academic/UpcomingEventsCarousel";
+import {
+  STUDENT_PROFILE,
+  UPCOMING_EVENTS,
+} from "../../../data/mockAcademicData";
 
 const ParentDashboard = () => {
-  const upcomingEvents = [
-    {
-      title: "Parent-Teacher Meeting",
-      date: "October 5, 2024",
-      location: "Main Hall",
-      description:
-        "An opportunity for parents to meet with teachers and discuss student progress.",
-    },
-    {
-      title: "Science Fair",
-      date: "October 15, 2024",
-      location: "Auditorium",
-      description:
-        "Students will showcase their science projects and experiments.",
-    },
-  ];
   return (
-    <div className="space-y-8">
-      <WelcomeBackCard studentName="Mr. Kebede" />
+    <div className="space-y-6">
+      <WelcomeBanner
+        name={STUDENT_PROFILE.parentName}
+        subtitle="Stay informed about your child's academic progress, results, exam schedules, announcements, and performance."
+      />
 
-      <section>
-        <StudentInfoCard
-          studentName="Child Name: Abebe Kebede"
-          student_id="ST/4536/7"
-          class_grade="7B"
-        />
-      </section>
+      <StudentSummaryCards
+        studentName={STUDENT_PROFILE.studentName}
+        studentId={STUDENT_PROFILE.studentId}
+        classGrade={STUDENT_PROFILE.classGrade}
+        nameLabel="Child"
+      />
 
-      <section>
-        <UpcomingEventsCard events={upcomingEvents} />
-      </section>
+      <UpcomingEventsCarousel events={UPCOMING_EVENTS.slice(0, 2)} />
     </div>
   );
 };
