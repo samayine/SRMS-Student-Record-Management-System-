@@ -1,36 +1,53 @@
-import { useState } from 'react';
-import { FaSearch } from 'react-icons/fa';
+import { useEffect, useState } from "react";
+import { FaSearch } from "react-icons/fa";
+import { apiRequest } from "../../../services/apiClient";
 
 const ExamSchedule = () => {
-  const allExams = {
-    "Class 1": [
-      { subject: 'Mathematics', date: '2024-09-25', time: '10:00 AM - 12:00 PM', location: 'Room 101', examiner: 'Mr. Smith' },
-      { subject: 'Physics', date: '2024-09-26', time: '01:00 PM - 03:00 PM', location: 'Room 102', examiner: 'Ms. Johnson' },
-    ],
-    "Class 2": [
-      { subject: 'Chemistry', date: '2024-09-27', time: '09:00 AM - 11:00 AM', location: 'Room 103', examiner: 'Mr. Brown' },
-      { subject: 'Biology', date: '2024-09-28', time: '02:00 PM - 04:00 PM', location: 'Room 104', examiner: 'Ms. Davis' },
-    ],
-  };
+  const [exams, setExams] = useState([]);
+  const [selectedClass, setSelectedClass] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const [selectedClass, setSelectedClass] = useState('Class 1');
-  const [searchQuery, setSearchQuery] = useState('');
+  useEffect(() => {
+    let active = true;
+    apiRequest("/teacher/exams")
+      .then((res) => {
+        if (active) setExams(res.exams || []);
+      })
+      .catch((err) => {
+        if (active) setError(err.message || "Failed to load exams.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const filteredExams = allExams[selectedClass].filter((exam) => {
+  const classOptions = ["All", ...new Set(exams.map((exam) => exam.className))];
+
+  const filteredExams = exams.filter((exam) => {
+    const matchesClass =
+      selectedClass === "All" || exam.className === selectedClass;
     const query = searchQuery.trim().toLowerCase();
-    return (
+    const matchesSearch =
       !query ||
       exam.subject.toLowerCase().includes(query) ||
       exam.location.toLowerCase().includes(query) ||
-      exam.examiner.toLowerCase().includes(query)
-    );
+      exam.examiner.toLowerCase().includes(query);
+    return matchesClass && matchesSearch;
   });
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <label htmlFor="classSelect" className="text-sm font-semibold text-gray-700">
+          <label
+            htmlFor="classSelect"
+            className="text-sm font-semibold text-gray-700"
+          >
             Class:
           </label>
           <select
@@ -39,8 +56,10 @@ const ExamSchedule = () => {
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
           >
-            {Object.keys(allExams).map((className) => (
-              <option key={className} value={className}>{className}</option>
+            {classOptions.map((className) => (
+              <option key={className} value={className}>
+                {className}
+              </option>
             ))}
           </select>
         </div>
@@ -57,11 +76,18 @@ const ExamSchedule = () => {
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
       <div className="bg-white shadow-sm border border-gray-200 rounded-xl p-4 overflow-x-auto">
         <table className="min-w-full text-left text-sm">
           <thead>
             <tr className="border-b bg-gray-50">
               <th className="p-3 text-gray-700 font-semibold">#</th>
+              <th className="p-3 text-gray-700 font-semibold">Class</th>
               <th className="p-3 text-gray-700 font-semibold">Subject</th>
               <th className="p-3 text-gray-700 font-semibold">Date</th>
               <th className="p-3 text-gray-700 font-semibold">Time</th>
@@ -70,17 +96,26 @@ const ExamSchedule = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredExams.length === 0 ? (
+            {loading ? (
               <tr>
-                <td colSpan="6" className="p-4 text-center text-gray-500">
-                  No exams match your search filter.
+                <td colSpan="7" className="p-4 text-center text-gray-500">
+                  Loading exams...
+                </td>
+              </tr>
+            ) : filteredExams.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="p-4 text-center text-gray-500">
+                  No exams match your filter.
                 </td>
               </tr>
             ) : (
               filteredExams.map((exam, index) => (
-                <tr key={`${exam.subject}-${exam.date}`} className="border-b hover:bg-gray-50">
+                <tr key={exam.id} className="border-b hover:bg-gray-50">
                   <td className="p-3">{index + 1}</td>
-                  <td className="p-3 font-medium text-gray-900">{exam.subject}</td>
+                  <td className="p-3">{exam.className}</td>
+                  <td className="p-3 font-medium text-gray-900">
+                    {exam.subject}
+                  </td>
                   <td className="p-3">{exam.date}</td>
                   <td className="p-3">{exam.time}</td>
                   <td className="p-3">{exam.location}</td>

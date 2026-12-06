@@ -13,7 +13,7 @@ import ExamScheduleView from "../../components/academic/ExamScheduleView";
 import PerformanceReportView from "../../components/academic/PerformanceReportView";
 import SchoolAboutView from "../../components/academic/SchoolAboutView";
 import NotFoundView from "../../components/academic/NotFoundView";
-import { STUDENT_PROFILE } from "../../data/mockAcademicData";
+import { useAuth } from "../../context/authHelpers";
 import studentAvatar from "../../assets/Vector.png";
 import Dashboard from "./Pages/Dashboard";
 import PaymentStatus from "./Pages/PaymentStatus";
@@ -28,18 +28,24 @@ const PARENT_NAV_ITEMS = [
 ];
 
 function ParentDashboard() {
+  const { user } = useAuth();
+  const displayName = user?.fullName || "Parent";
+
   return (
     <DashboardLayout
       roleLabel="Parent"
-      userName={STUDENT_PROFILE.parentName}
+      userName={displayName}
       avatarSrc={studentAvatar}
       navItems={PARENT_NAV_ITEMS}
       accent="blue"
     >
       <Routes>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/grade" element={<GradeResultsView showClassComparison />} />
-        <Route path="/exams" element={<ExamScheduleView />} />
+        <Route
+          path="/grade"
+          element={<GradeResultsView endpointBase="/parent" showClassComparison />}
+        />
+        <Route path="/exams" element={<ExamScheduleView endpointBase="/parent" />} />
         <Route
           path="/performance"
           element={<PerformanceReportView audience="parent" />}

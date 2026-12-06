@@ -1,22 +1,42 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { SEMESTER_GRADES, SEMESTER_RANKS } from "../../data/mockAcademicData";
+import { apiRequest } from "../../services/apiClient";
 
 /**
- * Shared semester grade breakdown, average, and rank view for Student and Parent portals.
+ * Shared semester grade breakdown, average, and rank view backed by REST API.
  */
-function GradeResultsView({ showClassComparison = false }) {
+function GradeResultsView({ endpointBase = "/student", showClassComparison = false }) {
   const [selectedSemester, setSelectedSemester] = useState("1");
-  const grades = SEMESTER_GRADES[selectedSemester] || [];
+  const [data, setData] = useState({ grades: [], average: 0, rank: "N/A" });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const totals = grades.map(
-    (row) => row.test1 + row.assignment + row.test2 + row.final
-  );
-  const average =
-    totals.length > 0
-      ? (totals.reduce((sum, val) => sum + val, 0) / totals.length).toFixed(2)
-      : "0.00";
-  const rank = SEMESTER_RANKS[selectedSemester] || "N/A";
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+
+    apiRequest(`${endpointBase}/grades?semester=${selectedSemester}`)
+      .then((res) => {
+        if (active) {
+          setData(res);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err.message || "Failed to load grade results.");
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [endpointBase, selectedSemester]);
 
   return (
     <div className="space-y-6">
@@ -47,6 +67,12 @@ function GradeResultsView({ showClassComparison = false }) {
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
       <div className="bg-white shadow-sm border border-gray-200 rounded-xl overflow-x-auto">
         <table className="min-w-full table-auto text-left">
           <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-600">
@@ -66,9 +92,26 @@ function GradeResultsView({ showClassComparison = false }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 text-sm">
-            {grades.map((row) => {
-              const total = row.test1 + row.assignment + row.test2 + row.final;
-              return (
+            {loading ? (
+              <tr>
+                <td
+                  colSpan={showClassComparison ? 8 : 6}
+                  className="px-4 py-6 text-center text-gray-500"
+                >
+                  Loading grades...
+                </td>
+              </tr>
+            ) : data.grades.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={showClassComparison ? 8 : 6}
+                  className="px-4 py-6 text-center text-gray-500"
+                >
+                  No grades recorded for Semester {selectedSemester} yet.
+                </td>
+              </tr>
+            ) : (
+              data.grades.map((row) => (
                 <tr key={row.subject} className="hover:bg-gray-50">
                   <td className="px-4 py-3 font-medium text-gray-900">
                     {row.subject}
@@ -78,7 +121,7 @@ function GradeResultsView({ showClassComparison = false }) {
                   <td className="px-4 py-3 text-gray-700">{row.test2}</td>
                   <td className="px-4 py-3 text-gray-700">{row.final}</td>
                   <td className="px-4 py-3 font-semibold text-custom-blue">
-                    {total}
+                    {row.total}
                   </td>
                   {showClassComparison && (
                     <>
@@ -89,18 +132,18 @@ function GradeResultsView({ showClassComparison = false }) {
                     </>
                   )}
                 </tr>
-              );
-            })}
+              ))
+            )}
           </tbody>
         </table>
       </div>
 
       <div className="flex flex-wrap justify-end gap-3">
         <div className="bg-amber-500 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm">
-          Rank: {rank}
+          Rank: {data.rank}
         </div>
         <div className="bg-custom-blue text-white text-sm font-semibold px-4 py-2 rounded-full shadow-sm">
-          Average: {average}%
+          Average: {Number(data.average || 0).toFixed(2)}%
         </div>
       </div>
     </div>
@@ -108,6 +151,7 @@ function GradeResultsView({ showClassComparison = false }) {
 }
 
 GradeResultsView.propTypes = {
+  endpointBase: PropTypes.string,
   showClassComparison: PropTypes.bool,
 };
 

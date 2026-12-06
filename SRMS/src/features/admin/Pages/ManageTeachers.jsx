@@ -1,46 +1,64 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import AddTeacherForm from "../Components/AddTeacherForm";
 import { FaEdit, FaSearch, FaTrashAlt } from "react-icons/fa";
+import { apiRequest } from "../../../services/apiClient";
+import AddTeacherForm from "../Components/AddTeacherForm";
 
-const ManageTeachers = ({ teachers, setTeachers }) => {
-  const [editingIndex, setEditingIndex] = useState(null);
+const ManageTeachers = ({ teachers, onRefresh }) => {
+  const [editingTeacher, setEditingTeacher] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleEdit = (index) => {
-    setEditingIndex(index);
-  };
-
-  const handleDelete = (index) => {
-    const updatedTeachers = teachers.filter((_, i) => i !== index);
-    setTeachers(updatedTeachers);
-    if (editingIndex === index) {
-      setEditingIndex(null);
-    } else if (editingIndex !== null && editingIndex > index) {
-      setEditingIndex(editingIndex - 1);
+  const handleSaveTeacher = async (formData) => {
+    setSaving(true);
+    setError("");
+    try {
+      if (editingTeacher) {
+        await apiRequest(`/admin/teachers/${editingTeacher.id}`, {
+          method: "PATCH",
+          body: formData,
+        });
+        setEditingTeacher(null);
+      } else {
+        await apiRequest("/admin/teachers", {
+          method: "POST",
+          body: formData,
+        });
+      }
+      await onRefresh();
+      return true;
+    } catch (err) {
+      setError(err.message || "Failed to save teacher record.");
+      return false;
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleSaveEdit = (updatedTeacher) => {
-    const updatedTeachers = teachers.map((teacher, index) =>
-      index === editingIndex ? updatedTeacher : teacher
-    );
-    setTeachers(updatedTeachers);
-    setEditingIndex(null);
+  const handleDelete = async (id) => {
+    setError("");
+    try {
+      await apiRequest(`/admin/teachers/${id}`, { method: "DELETE" });
+      if (editingTeacher?.id === id) {
+        setEditingTeacher(null);
+      }
+      await onRefresh();
+    } catch (err) {
+      setError(err.message || "Failed to delete teacher.");
+    }
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleTeachers = teachers
-    .map((teacher, index) => ({ teacher, index }))
-    .filter(({ teacher }) => {
-      if (!normalizedQuery) return true;
-      const fullName = `${teacher.firstName} ${teacher.middleName} ${teacher.lastName}`.toLowerCase();
-      return (
-        fullName.includes(normalizedQuery) ||
-        teacher.subject.toLowerCase().includes(normalizedQuery) ||
-        teacher.email.toLowerCase().includes(normalizedQuery)
-      );
-    });
+  const visibleTeachers = teachers.filter((teacher) => {
+    if (!normalizedQuery) return true;
+    const fullName = `${teacher.firstName} ${teacher.middleName} ${teacher.lastName}`.toLowerCase();
+    return (
+      fullName.includes(normalizedQuery) ||
+      teacher.subject.toLowerCase().includes(normalizedQuery) ||
+      teacher.email.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   return (
     <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 space-y-6">
@@ -58,12 +76,17 @@ const ManageTeachers = ({ teachers, setTeachers }) => {
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
       <AddTeacherForm
-        setTeachers={setTeachers}
-        teachers={teachers}
-        editIndex={editingIndex}
-        onSaveEdit={handleSaveEdit}
-        onCancelEdit={() => setEditingIndex(null)}
+        editingTeacher={editingTeacher}
+        onSave={handleSaveTeacher}
+        onCancelEdit={() => setEditingTeacher(null)}
+        saving={saving}
       />
 
       <div className="overflow-x-auto">
@@ -90,8 +113,8 @@ const ManageTeachers = ({ teachers, setTeachers }) => {
                 </td>
               </tr>
             ) : (
-              visibleTeachers.map(({ teacher, index }) => (
-                <tr key={teacher.email || index} className="hover:bg-gray-50">
+              visibleTeachers.map((teacher) => (
+                <tr key={teacher.id} className="hover:bg-gray-50">
                   <td className="border px-4 py-2.5 font-medium">{teacher.firstName}</td>
                   <td className="border px-4 py-2.5">{teacher.middleName}</td>
                   <td className="border px-4 py-2.5">{teacher.lastName}</td>
@@ -102,7 +125,7 @@ const ManageTeachers = ({ teachers, setTeachers }) => {
                   <td className="border px-4 py-2.5">
                     <button
                       type="button"
-                      onClick={() => handleEdit(index)}
+                      onClick={() => setEditingTeacher(teacher)}
                       aria-label={`Edit ${teacher.firstName}`}
                       className="text-yellow-600 hover:text-yellow-700 mr-3"
                     >
@@ -110,7 +133,7 @@ const ManageTeachers = ({ teachers, setTeachers }) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(index)}
+                      onClick={() => handleDelete(teacher.id)}
                       aria-label={`Delete ${teacher.firstName}`}
                       className="text-red-500 hover:text-red-700"
                     >
@@ -130,6 +153,7 @@ const ManageTeachers = ({ teachers, setTeachers }) => {
 ManageTeachers.propTypes = {
   teachers: PropTypes.arrayOf(
     PropTypes.shape({
+      id: PropTypes.string.isRequired,
       firstName: PropTypes.string,
       middleName: PropTypes.string,
       lastName: PropTypes.string,
@@ -139,7 +163,7 @@ ManageTeachers.propTypes = {
       title: PropTypes.string,
     })
   ).isRequired,
-  setTeachers: PropTypes.func.isRequired,
+  onRefresh: PropTypes.func.isRequired,
 };
 
 export default ManageTeachers;

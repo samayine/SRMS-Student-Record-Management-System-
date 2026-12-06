@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
+import { ROLE_HOME_PATHS, useAuth } from "../../context/authHelpers";
 import Logo from "../../assets/Logo.png";
 import backgroundImage from "../../assets/student.png";
 
-const ROLE_ROUTES = {
-  Student: "/student",
-  Teacher: "/teacher/dashboard",
-  Parent: "/parent",
-  Admin: "/admin",
-};
+const DEMO_ACCOUNTS = [
+  { label: "Admin", role: "admin", identifier: "admin@srms-academy.edu", password: "Password123!" },
+  { label: "Teacher", role: "teacher", identifier: "teacher@srms-academy.edu", password: "Password123!" },
+  { label: "Student", role: "student", identifier: "ST/4536/7", password: "Password123!" },
+  { label: "Parent", role: "parent", identifier: "parent@srms-academy.edu", password: "Password123!" },
+];
 
 function LoginPage() {
   const [selectedRole, setSelectedRole] = useState("");
@@ -17,16 +18,18 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleRoleChange = (e) => {
     setSelectedRole(e.target.value);
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedRole || !ROLE_ROUTES[selectedRole]) {
+    if (!selectedRole) {
       setError("Please select your user role to continue.");
       return;
     }
@@ -34,19 +37,52 @@ function LoginPage() {
       setError("Please enter both your identifier and password.");
       return;
     }
+
     setError("");
-    navigate(ROLE_ROUTES[selectedRole]);
+    setSubmitting(true);
+    try {
+      const user = await login({
+        identifier: emailOrId.trim(),
+        password,
+        role: selectedRole,
+      });
+      navigate(ROLE_HOME_PATHS[user.role] || "/");
+    } catch (err) {
+      setError(err.message || "Unable to sign in.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const isStudent = selectedRole === "Student";
-  const showSignUpLink = selectedRole === "Parent";
+  const handleDemoLogin = async (demo) => {
+    setSelectedRole(demo.role);
+    setEmailOrId(demo.identifier);
+    setPassword(demo.password);
+    setError("");
+    setSubmitting(true);
+    try {
+      const user = await login({
+        identifier: demo.identifier,
+        password: demo.password,
+        role: demo.role,
+      });
+      navigate(ROLE_HOME_PATHS[user.role] || "/");
+    } catch (err) {
+      setError(err.message || "Demo login failed. Ensure the API server is running.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const isStudent = selectedRole === "student";
+  const showSignUpLink = selectedRole === "parent";
 
   return (
     <div className="min-h-screen flex justify-center items-center bg-gray-100 p-4">
       <div className="flex flex-col md:flex-row bg-white rounded-2xl shadow-lg overflow-hidden w-full max-w-4xl">
         {/* Left side with image and slogan */}
         <div
-          className="md:w-1/2 min-h-[220px] md:min-h-[520px] relative bg-cover bg-center"
+          className="md:w-1/2 min-h-[220px] md:min-h-[540px] relative bg-cover bg-center"
           style={{ backgroundImage: `url(${backgroundImage})` }}
         >
           <div className="absolute inset-0 flex flex-col justify-center items-center text-center text-white p-6 bg-black/55">
@@ -64,7 +100,7 @@ function LoginPage() {
           onSubmit={handleSubmit}
           className="md:w-1/2 p-8 md:p-10 flex flex-col justify-center bg-[#E6F0F3]"
         >
-          <div className="text-center mb-6">
+          <div className="text-center mb-5">
             <img src={Logo} alt="SRMS Logo" className="w-16 mx-auto mb-2" />
             <h2 className="text-2xl font-semibold text-custom-blue">
               Welcome Back
@@ -81,7 +117,7 @@ function LoginPage() {
           )}
 
           {/* Role Selector */}
-          <div className="mb-4">
+          <div className="mb-3">
             <label
               htmlFor="login-role"
               className="block text-xs font-semibold uppercase tracking-wide text-custom-blue mb-1"
@@ -90,20 +126,20 @@ function LoginPage() {
             </label>
             <select
               id="login-role"
-              className="w-full border border-gray-300 rounded-lg p-3 bg-white text-custom-blue focus:border-blue-500 focus:outline-none"
+              className="w-full border border-gray-300 rounded-lg p-2.5 bg-white text-custom-blue focus:border-blue-500 focus:outline-none"
               value={selectedRole}
               onChange={handleRoleChange}
             >
               <option value="">Select Role</option>
-              <option value="Student">Student</option>
-              <option value="Teacher">Teacher</option>
-              <option value="Parent">Parent</option>
-              <option value="Admin">Admin</option>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="parent">Parent</option>
+              <option value="admin">Admin</option>
             </select>
           </div>
 
           {/* Email/ID Input */}
-          <div className="mb-4">
+          <div className="mb-3">
             <label
               htmlFor="login-identifier"
               className="block text-xs font-semibold uppercase tracking-wide text-custom-blue mb-1"
@@ -119,8 +155,8 @@ function LoginPage() {
                 setEmailOrId(e.target.value);
                 setError("");
               }}
-              placeholder={isStudent ? "e.g. ST/4536/7" : "name@school.edu"}
-              className="w-full border border-gray-300 rounded-lg p-3 bg-white text-custom-blue focus:border-blue-500 focus:outline-none"
+              placeholder={isStudent ? "e.g. ST/4536/7" : "name@srms-academy.edu"}
+              className="w-full border border-gray-300 rounded-lg p-2.5 bg-white text-custom-blue focus:border-blue-500 focus:outline-none"
             />
           </div>
 
@@ -143,7 +179,7 @@ function LoginPage() {
                   setError("");
                 }}
                 placeholder="Enter your password"
-                className="w-full border border-gray-300 rounded-lg p-3 pr-10 bg-white text-custom-blue focus:border-blue-500 focus:outline-none"
+                className="w-full border border-gray-300 rounded-lg p-2.5 pr-10 bg-white text-custom-blue focus:border-blue-500 focus:outline-none"
               />
               <button
                 type="button"
@@ -159,25 +195,40 @@ function LoginPage() {
           {/* Login Button */}
           <button
             type="submit"
-            className="w-full bg-custom-blue text-white rounded-full p-3 font-semibold hover:bg-blue-900 transition-colors mt-2"
+            disabled={submitting}
+            className="w-full bg-custom-blue text-white rounded-full p-2.5 font-semibold hover:bg-blue-900 transition-colors disabled:opacity-60"
           >
-            Login
+            {submitting ? "Signing in..." : "Login"}
           </button>
 
-          {/* Sign up & Prototype Notice */}
-          <div className="text-center mt-4 space-y-2">
-            {showSignUpLink && (
-              <p className="text-sm text-custom-blue">
-                Don&apos;t have an account?{" "}
-                <Link to="/signup" className="text-blue-600 hover:underline font-medium">
-                  Sign up here
-                </Link>
-              </p>
-            )}
-            <p className="text-xs text-gray-600">
-              Demo prototype: select any role and enter demo credentials to preview its dashboard.
+          {/* 1-click Demo Role Access */}
+          <div className="mt-5 pt-4 border-t border-gray-300/80">
+            <p className="text-xs font-medium text-gray-600 text-center mb-2">
+              Quick Demo Sign-In
             </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {DEMO_ACCOUNTS.map((demo) => (
+                <button
+                  key={demo.role}
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleDemoLogin(demo)}
+                  className="px-2.5 py-1.5 rounded-lg border border-custom-blue/30 bg-white text-custom-blue text-xs font-medium hover:bg-custom-blue hover:text-white transition-colors disabled:opacity-50"
+                >
+                  {demo.label}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {showSignUpLink && (
+            <p className="text-sm text-center mt-4 text-custom-blue">
+              Don&apos;t have an account?{" "}
+              <Link to="/signup" className="text-blue-600 hover:underline font-medium">
+                Sign up here
+              </Link>
+            </p>
+          )}
         </form>
       </div>
     </div>

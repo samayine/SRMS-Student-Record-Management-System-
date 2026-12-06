@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import {
   FaHome,
@@ -9,12 +9,8 @@ import {
   FaClock,
 } from "react-icons/fa";
 import DashboardLayout from "../../components/layout/DashboardLayout";
-import {
-  INITIAL_STUDENTS,
-  INITIAL_TEACHERS,
-  INITIAL_PAYMENTS,
-  INITIAL_EXAM_SCHEDULES,
-} from "../../data/mockAdminData";
+import { useAuth } from "../../context/authHelpers";
+import { apiRequest } from "../../services/apiClient";
 import Dashboard from "./Pages/Dashboard";
 import ManageStudents from "./Pages/ManageStudents";
 import ManageTeachers from "./Pages/ManageTeachers";
@@ -32,31 +28,65 @@ const ADMIN_NAV_ITEMS = [
 ];
 
 const AdminDashboard = () => {
-  const [teachers, setTeachers] = useState(INITIAL_TEACHERS);
-  const [students, setStudents] = useState(INITIAL_STUDENTS);
-  const [payments, setPayments] = useState(INITIAL_PAYMENTS);
-  const [examSchedules, setExamSchedules] = useState(INITIAL_EXAM_SCHEDULES);
+  const { user } = useAuth();
+  const [teachers, setTeachers] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [examSchedules, setExamSchedules] = useState([]);
+  const [overview, setOverview] = useState({
+    studentCount: 0,
+    teacherCount: 0,
+    outstandingPaymentsCount: 0,
+    examCount: 0,
+  });
+  const [loadError, setLoadError] = useState("");
 
-  const outstandingPaymentsCount = payments.filter(
-    (p) => p.status !== "Paid"
-  ).length;
+  const refreshAdminData = useCallback(async () => {
+    try {
+      const [ov, st, tc, py, ex] = await Promise.all([
+        apiRequest("/admin/overview"),
+        apiRequest("/admin/students"),
+        apiRequest("/admin/teachers"),
+        apiRequest("/admin/payments"),
+        apiRequest("/admin/exams"),
+      ]);
+      setOverview(ov);
+      setStudents(st.students || []);
+      setTeachers(tc.teachers || []);
+      setPayments(py.payments || []);
+      setExamSchedules(ex.examSchedules || []);
+      setLoadError("");
+    } catch (err) {
+      setLoadError(err.message || "Failed to load admin records.");
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshAdminData();
+  }, [refreshAdminData]);
 
   return (
     <DashboardLayout
       roleLabel="Admin"
-      userName="Admin User"
+      userName={user?.fullName || "Admin User"}
       navItems={ADMIN_NAV_ITEMS}
       accent="blue"
     >
+      {loadError && (
+        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {loadError}
+        </div>
+      )}
+
       <Routes>
         <Route
           path="/"
           element={
             <Dashboard
-              studentCount={students.length}
-              teacherCount={teachers.length}
-              outstandingPaymentsCount={outstandingPaymentsCount}
-              examCount={examSchedules.length}
+              studentCount={overview.studentCount}
+              teacherCount={overview.teacherCount}
+              outstandingPaymentsCount={overview.outstandingPaymentsCount}
+              examCount={overview.examCount}
             />
           }
         />
@@ -65,7 +95,7 @@ const AdminDashboard = () => {
           element={
             <ManageStudents
               students={students}
-              setStudents={setStudents}
+              onRefresh={refreshAdminData}
             />
           }
         />
@@ -74,14 +104,17 @@ const AdminDashboard = () => {
           element={
             <ManageTeachers
               teachers={teachers}
-              setTeachers={setTeachers}
+              onRefresh={refreshAdminData}
             />
           }
         />
         <Route
           path="/paymentstatus"
           element={
-            <PaymentStatus payments={payments} setPayments={setPayments} />
+            <PaymentStatus
+              payments={payments}
+              onRefresh={refreshAdminData}
+            />
           }
         />
         <Route
@@ -89,7 +122,7 @@ const AdminDashboard = () => {
           element={
             <ExamSchedule
               examSchedules={examSchedules}
-              setExamSchedules={setExamSchedules}
+              onRefresh={refreshAdminData}
             />
           }
         />

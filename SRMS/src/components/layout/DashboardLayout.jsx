@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { FaBars, FaSignOutAlt, FaTimes } from "react-icons/fa";
+import { useAuth } from "../../context/authHelpers";
 import Logo from "../../assets/Logo.png";
 
 const ACCENT_THEMES = {
@@ -70,7 +71,14 @@ function DashboardLayout({
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const theme = ACCENT_THEMES[accent] || ACCENT_THEMES.blue;
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -140,13 +148,14 @@ function DashboardLayout({
       </nav>
 
       <div className="p-4 border-t border-gray-200 shrink-0">
-        <Link
-          to="/"
-          className="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors"
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors"
         >
           <FaSignOutAlt className="text-base shrink-0" />
           <span>Switch Role / Logout</span>
-        </Link>
+        </button>
       </div>
     </div>
   );

@@ -1,40 +1,64 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { FaEdit, FaSearch, FaTrash } from "react-icons/fa";
+import { apiRequest } from "../../../services/apiClient";
 import AddStudentForm from "../Components/AddStudentForm";
 
-const ManageStudents = ({ students, setStudents }) => {
-  const [editIndex, setEditIndex] = useState(null);
+const ManageStudents = ({ students, onRefresh }) => {
+  const [editingStudent, setEditingStudent] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleEditStudent = (updatedStudent, index) => {
-    const updatedStudents = [...students];
-    updatedStudents[index] = updatedStudent;
-    setStudents(updatedStudents);
-    setEditIndex(null);
+  const handleSaveStudent = async (formData) => {
+    setSaving(true);
+    setError("");
+    try {
+      if (editingStudent) {
+        await apiRequest(`/admin/students/${editingStudent.id}`, {
+          method: "PATCH",
+          body: formData,
+        });
+        setEditingStudent(null);
+      } else {
+        await apiRequest("/admin/students", {
+          method: "POST",
+          body: formData,
+        });
+      }
+      await onRefresh();
+      return true;
+    } catch (err) {
+      setError(err.message || "Failed to save student record.");
+      return false;
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDeleteStudent = (index) => {
-    setStudents(students.filter((_, i) => i !== index));
-    if (editIndex === index) {
-      setEditIndex(null);
-    } else if (editIndex !== null && editIndex > index) {
-      setEditIndex(editIndex - 1);
+  const handleDeleteStudent = async (id) => {
+    setError("");
+    try {
+      await apiRequest(`/admin/students/${id}`, { method: "DELETE" });
+      if (editingStudent?.id === id) {
+        setEditingStudent(null);
+      }
+      await onRefresh();
+    } catch (err) {
+      setError(err.message || "Failed to delete student.");
     }
   };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleStudents = students
-    .map((student, index) => ({ student, index }))
-    .filter(({ student }) => {
-      if (!normalizedQuery) return true;
-      const fullName = `${student.firstName} ${student.middleName} ${student.lastName}`.toLowerCase();
-      return (
-        fullName.includes(normalizedQuery) ||
-        student.Student_Id.toLowerCase().includes(normalizedQuery) ||
-        student.studentClass.toLowerCase().includes(normalizedQuery)
-      );
-    });
+  const visibleStudents = students.filter((student) => {
+    if (!normalizedQuery) return true;
+    const fullName = `${student.firstName} ${student.middleName} ${student.lastName}`.toLowerCase();
+    return (
+      fullName.includes(normalizedQuery) ||
+      student.Student_Id.toLowerCase().includes(normalizedQuery) ||
+      student.studentClass.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   return (
     <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 space-y-6">
@@ -52,12 +76,17 @@ const ManageStudents = ({ students, setStudents }) => {
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
       <AddStudentForm
-        setStudents={setStudents}
-        editIndex={editIndex}
-        students={students}
-        onSaveEdit={handleEditStudent}
-        onCancelEdit={() => setEditIndex(null)}
+        editingStudent={editingStudent}
+        onSave={handleSaveStudent}
+        onCancelEdit={() => setEditingStudent(null)}
+        saving={saving}
       />
 
       <div className="overflow-x-auto">
@@ -84,8 +113,8 @@ const ManageStudents = ({ students, setStudents }) => {
                 </td>
               </tr>
             ) : (
-              visibleStudents.map(({ student, index }) => (
-                <tr key={student.Student_Id || index} className="hover:bg-gray-50">
+              visibleStudents.map((student) => (
+                <tr key={student.id} className="hover:bg-gray-50">
                   <td className="border px-4 py-2.5 font-mono text-xs">{student.Student_Id}</td>
                   <td className="border px-4 py-2.5 font-medium">{student.firstName}</td>
                   <td className="border px-4 py-2.5">{student.middleName}</td>
@@ -96,7 +125,7 @@ const ManageStudents = ({ students, setStudents }) => {
                   <td className="border px-4 py-2.5">
                     <button
                       type="button"
-                      onClick={() => setEditIndex(index)}
+                      onClick={() => setEditingStudent(student)}
                       aria-label={`Edit ${student.firstName}`}
                       className="text-blue-600 hover:text-blue-800"
                     >
@@ -104,7 +133,7 @@ const ManageStudents = ({ students, setStudents }) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeleteStudent(index)}
+                      onClick={() => handleDeleteStudent(student.id)}
                       aria-label={`Delete ${student.firstName}`}
                       className="text-red-500 hover:text-red-700 ml-3"
                     >
@@ -124,6 +153,7 @@ const ManageStudents = ({ students, setStudents }) => {
 ManageStudents.propTypes = {
   students: PropTypes.arrayOf(
     PropTypes.shape({
+      id: PropTypes.string.isRequired,
       Student_Id: PropTypes.string,
       firstName: PropTypes.string,
       middleName: PropTypes.string,
@@ -133,7 +163,7 @@ ManageStudents.propTypes = {
       studentClass: PropTypes.string,
     })
   ).isRequired,
-  setStudents: PropTypes.func.isRequired,
+  onRefresh: PropTypes.func.isRequired,
 };
 
 export default ManageStudents;

@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { FaSearch } from 'react-icons/fa';
+import { useCallback, useEffect, useState } from "react";
+import { FaSearch } from "react-icons/fa";
+import { apiRequest } from "../../../services/apiClient";
 
 const MAX_SCORES = {
   test1: 20,
@@ -9,31 +10,51 @@ const MAX_SCORES = {
 };
 
 const computeTotal = (student) =>
-  student.test1 + student.assignment + student.test2 + student.final;
-
-const INITIAL_STUDENTS = [
-  { id: 1, name: 'Abreham Melese', idNumber: 'ST/0202/5', classGrade: '5', section: 'A', semester: '1', test1: 18, assignment: 9, test2: 17, final: 44 },
-  { id: 2, name: 'Amare Melaku', idNumber: 'ST/0203/5', classGrade: '5', section: 'A', semester: '1', test1: 19, assignment: 10, test2: 18, final: 46 },
-  { id: 3, name: 'Bereket Tesema', idNumber: 'ST/0204/5', classGrade: '5', section: 'B', semester: '1', test1: 12, assignment: 7, test2: 14, final: 35 },
-  { id: 4, name: 'Dawit Alemu', idNumber: 'ST/0205/6', classGrade: '6', section: 'A', semester: '1', test1: 16, assignment: 8, test2: 15, final: 41 },
-  { id: 5, name: 'Eyob Kebede', idNumber: 'ST/0206/5', classGrade: '5', section: 'A', semester: '2', test1: 14, assignment: 8, test2: 15, final: 39 },
-].map((student) => ({ ...student, total: computeTotal(student) }));
+  Number(student.test1 || 0) +
+  Number(student.assignment || 0) +
+  Number(student.test2 || 0) +
+  Number(student.final || 0);
 
 const InputGrade = () => {
-  const [students, setStudents] = useState(INITIAL_STUDENTS);
-  const [selectedClass, setSelectedClass] = useState('');
-  const [selectedSection, setSelectedSection] = useState('');
-  const [selectedSemester, setSelectedSemester] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [notification, setNotification] = useState('');
+  const [students, setStudents] = useState([]);
+  const [subjectName, setSubjectName] = useState("");
+  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedSection, setSelectedSection] = useState("");
+  const [selectedSemester, setSelectedSemester] = useState("1");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [notification, setNotification] = useState("");
 
-  const handleGradeChange = (e, id, field) => {
-    const raw = parseInt(e.target.value, 10);
+  const loadGrades = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ semester: selectedSemester });
+      if (selectedClass) params.set("gradeLevel", selectedClass);
+      if (selectedSection) params.set("section", selectedSection);
+      if (searchTerm.trim()) params.set("search", searchTerm.trim());
+
+      const res = await apiRequest(`/teacher/grades?${params.toString()}`);
+      setSubjectName(res.subject || "");
+      setStudents(res.students || []);
+    } catch (err) {
+      setNotification(`Error: ${err.message || "Failed to load grades."}`);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedSemester, selectedClass, selectedSection, searchTerm]);
+
+  useEffect(() => {
+    loadGrades();
+  }, [loadGrades]);
+
+  const handleGradeChange = (e, studentId, field) => {
+    const raw = parseFloat(e.target.value);
     const value = Number.isNaN(raw) ? 0 : Math.max(0, raw);
-    setNotification('');
+    setNotification("");
     setStudents((prev) =>
       prev.map((student) => {
-        if (student.id !== id) return student;
+        if (student.studentId !== studentId) return student;
         const updated = { ...student, [field]: value };
         return { ...updated, total: computeTotal(updated) };
       })
@@ -43,161 +64,195 @@ const InputGrade = () => {
   const hasComponentError = (student) =>
     Object.entries(MAX_SCORES).some(([key, max]) => student[key] > max);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (students.length === 0) return;
+
     const hasError = students.some(
       (student) => student.total > 100 || hasComponentError(student)
     );
     if (hasError) {
       setNotification(
-        'Error: Assessment scores must stay within limits (20 / 10 / 20 / 50) and total cannot exceed 100.'
+        "Error: Assessment scores must stay within limits (20 / 10 / 20 / 50) and total cannot exceed 100."
       );
-    } else {
-      setNotification('Grades successfully submitted!');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await apiRequest("/teacher/grades", {
+        method: "PUT",
+        body: {
+          semester: Number(selectedSemester),
+          entries: students.map((student) => ({
+            studentId: student.studentId,
+            test1: Number(student.test1),
+            assignment: Number(student.assignment),
+            test2: Number(student.test2),
+            final: Number(student.final),
+          })),
+        },
+      });
+      setNotification(res.message || "Grades successfully saved.");
+    } catch (err) {
+      setNotification(`Error: ${err.message || "Failed to save grades."}`);
+    } finally {
+      setSaving(false);
     }
   };
-
-  const filteredStudents = students.filter((student) => {
-    const matchesClass = !selectedClass || student.classGrade === selectedClass;
-    const matchesSection = !selectedSection || student.section === selectedSection;
-    const matchesSemester = !selectedSemester || student.semester === selectedSemester;
-    const query = searchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      student.name.toLowerCase().includes(query) ||
-      student.idNumber.toLowerCase().includes(query);
-    return matchesClass && matchesSection && matchesSemester && matchesSearch;
-  });
 
   return (
     <div className="space-y-4">
       <div className="bg-light-blue flex flex-wrap gap-4 p-4 sm:p-6 rounded-xl items-center justify-between">
-          <div className="flex flex-wrap gap-3">
-            <select
-              value={selectedClass}
-              onChange={(e) => setSelectedClass(e.target.value)}
-              className="border border-gray-300 rounded-lg p-2"
-            >
-              <option value="">All Classes</option>
-              {[...Array(12)].map((_, index) => (
-                <option key={index} value={String(index + 1)}>
-                  Grade {index + 1}
-                </option>
-              ))}
-            </select>
-            <select
-              value={selectedSection}
-              onChange={(e) => setSelectedSection(e.target.value)}
-              className="border border-gray-300 rounded-lg p-2"
-            >
-              <option value="">All Sections</option>
-              <option value="A">Section A</option>
-              <option value="B">Section B</option>
-            </select>
-            <select
-              value={selectedSemester}
-              onChange={(e) => setSelectedSemester(e.target.value)}
-              className="border border-gray-300 rounded-lg p-2"
-            >
-              <option value="">All Semesters</option>
-              <option value="1">Semester 1</option>
-              <option value="2">Semester 2</option>
-            </select>
-          </div>
-
-          <div className="relative flex items-center">
-            <input
-              type="text"
-              placeholder="Search student or ID..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="border border-gray-300 rounded-lg p-2 w-72 pr-9"
-            />
-            <FaSearch className="absolute right-3 text-gray-500" />
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {subjectName && (
+            <span className="px-3 py-1.5 rounded-lg bg-white text-custom-blue font-semibold text-sm border border-blue-100">
+              Subject: {subjectName}
+            </span>
+          )}
+          <select
+            value={selectedClass}
+            onChange={(e) => setSelectedClass(e.target.value)}
+            className="border border-gray-300 rounded-lg p-2 bg-white text-sm"
+          >
+            <option value="">All Classes</option>
+            {[5, 6, 7, 8].map((grade) => (
+              <option key={grade} value={String(grade)}>
+                Grade {grade}
+              </option>
+            ))}
+          </select>
+          <select
+            value={selectedSection}
+            onChange={(e) => setSelectedSection(e.target.value)}
+            className="border border-gray-300 rounded-lg p-2 bg-white text-sm"
+          >
+            <option value="">All Sections</option>
+            <option value="A">Section A</option>
+            <option value="B">Section B</option>
+          </select>
+          <select
+            value={selectedSemester}
+            onChange={(e) => setSelectedSemester(e.target.value)}
+            className="border border-gray-300 rounded-lg p-2 bg-white text-sm"
+          >
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+          </select>
         </div>
 
-        <div className="bg-white rounded-lg shadow overflow-x-auto mb-4">
-          <table className="min-w-full table-auto">
-            <thead className="bg-light-blue">
+        <div className="relative flex items-center w-full sm:w-72">
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by name or ID..."
+            className="border border-gray-300 rounded-lg p-2 w-full pr-9 bg-white text-sm"
+          />
+          <FaSearch className="absolute right-3 text-gray-500 text-sm" />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto">
+        <table className="min-w-full table-auto text-sm">
+          <thead className="bg-light-blue text-xs uppercase text-gray-700">
+            <tr>
+              <th className="px-4 py-3 text-left">#</th>
+              <th className="px-4 py-3 text-left">Student</th>
+              <th className="px-4 py-3 text-left">Test 1 (20)</th>
+              <th className="px-4 py-3 text-left">Assignment (10)</th>
+              <th className="px-4 py-3 text-left">Test 2 (20)</th>
+              <th className="px-4 py-3 text-left">Final (50)</th>
+              <th className="px-4 py-3 text-left">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
               <tr>
-                <th className="px-4 py-2 text-left">#</th>
-                <th className="px-4 py-2 text-left">Name</th>
-                <th className="px-4 py-2 text-left">Test 1 (20)</th>
-                <th className="px-4 py-2 text-left">Assignment (10)</th>
-                <th className="px-4 py-2 text-left">Test 2 (20)</th>
-                <th className="px-4 py-2 text-left">Final (50)</th>
-                <th className="px-4 py-2 text-left">Total</th>
+                <td colSpan="7" className="border px-4 py-6 text-center text-gray-500">
+                  Loading student grades...
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-6 text-center text-gray-500">
-                    No matching students found.
+            ) : students.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="border px-4 py-6 text-center text-gray-500">
+                  No matching students found.
+                </td>
+              </tr>
+            ) : (
+              students.map((student, index) => (
+                <tr
+                  key={student.studentId}
+                  className={index % 2 === 0 ? "bg-gray-50" : "bg-white"}
+                >
+                  <td className="border px-4 py-2">{index + 1}</td>
+                  <td className="border px-4 py-2">
+                    <span className="font-medium text-gray-900">
+                      {student.name}
+                    </span>
+                    <br />
+                    <span className="text-gray-500 text-xs">
+                      {student.idNumber} · Grade {student.classGrade}
+                      {student.section}
+                    </span>
+                  </td>
+                  {["test1", "assignment", "test2", "final"].map((field) => {
+                    const exceeds = student[field] > MAX_SCORES[field];
+                    return (
+                      <td key={field} className="border px-4 py-2">
+                        <input
+                          type="number"
+                          min={0}
+                          max={MAX_SCORES[field]}
+                          value={student[field]}
+                          onChange={(e) =>
+                            handleGradeChange(e, student.studentId, field)
+                          }
+                          className={`w-20 p-1.5 rounded border ${
+                            exceeds
+                              ? "border-red-500 bg-red-50"
+                              : "border-gray-200"
+                          }`}
+                        />
+                      </td>
+                    );
+                  })}
+                  <td className="border px-4 py-2 font-semibold">
+                    {student.total}/100
+                    {(student.total > 100 || hasComponentError(student)) && (
+                      <span className="text-red-600 font-semibold text-xs block">
+                        Check limits
+                      </span>
+                    )}
                   </td>
                 </tr>
-              ) : (
-                filteredStudents.map((student, index) => (
-                  <tr key={student.id} className={index % 2 === 0 ? 'bg-gray-50' : ''}>
-                    <td className="border px-4 py-2">{student.id}</td>
-                    <td className="border px-4 py-2">
-                      {student.name}
-                      <br />
-                      <span className="text-gray-500 text-sm">{student.idNumber}</span>
-                    </td>
-                    {(['test1', 'assignment', 'test2', 'final']).map((field) => {
-                      const exceeds = student[field] > MAX_SCORES[field];
-                      return (
-                        <td key={field} className="border px-4 py-2">
-                          <input
-                            type="number"
-                            min={0}
-                            max={MAX_SCORES[field]}
-                            value={student[field]}
-                            onChange={(e) => handleGradeChange(e, student.id, field)}
-                            className={`w-full p-1 rounded border ${
-                              exceeds ? 'border-red-500 bg-red-50' : 'border-gray-200'
-                            }`}
-                          />
-                        </td>
-                      );
-                    })}
-                    <td className="border px-4 py-2">
-                      {student.total}/100
-                      {(student.total > 100 || hasComponentError(student)) && (
-                        <span className="text-red-600 font-semibold text-xs block">
-                          Check limits
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
-        <div className="flex justify-end">
-          <button
-            type="button"
-            className="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg"
-            onClick={handleSubmit}
-          >
-            Post Grades
-          </button>
-        </div>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          disabled={saving || loading || students.length === 0}
+          className="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
+          onClick={handleSubmit}
+        >
+          {saving ? "Saving..." : "Post Grades"}
+        </button>
+      </div>
 
-        {notification && (
-          <div
-            className={`p-3 text-center rounded-lg ${
-              notification.startsWith('Error')
-                ? 'bg-red-100 text-red-700'
-                : 'bg-green-100 text-green-700'
-            }`}
-          >
-            {notification}
-          </div>
-        )}
+      {notification && (
+        <div
+          className={`p-3 text-center rounded-lg text-sm ${
+            notification.startsWith("Error")
+              ? "bg-red-100 text-red-700"
+              : "bg-green-100 text-green-700"
+          }`}
+        >
+          {notification}
+        </div>
+      )}
     </div>
   );
 };

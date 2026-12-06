@@ -1,18 +1,20 @@
 import PropTypes from "prop-types";
+import { useAuth } from "../../../context/authHelpers";
 import teacher from "../../../assets/teacher.png";
 
 const TeacherDashboard = ({ onEditProfile }) => {
-  const courses = {
-    primary: "Physics",
-    secondary: "Chemistry",
-  };
+  const { user } = useAuth();
+  const fullName = user?.fullName || "Instructor";
+  const email = user?.email || "—";
+  const subject = user?.teacherProfile?.subject || "General";
+  const academicTitle = user?.teacherProfile?.academicTitle || "Faculty";
 
   return (
     <div className="space-y-6">
       <section className="bg-teal-600 rounded-xl p-6 text-white flex items-center justify-between gap-4 shadow-sm">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold mb-1">
-            Welcome back, Mr. Jackson
+            Welcome back, {fullName}
           </h2>
           <p className="text-teal-50 text-sm sm:text-base">
             Manage class assessments, exam schedules, and weekly teaching plans.
@@ -32,12 +34,8 @@ const TeacherDashboard = ({ onEditProfile }) => {
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
             Instructor Details
           </p>
-          <h3 className="text-teal-700 font-semibold text-lg">
-            Jackson Solomon
-          </h3>
-          <p className="text-sm text-gray-600">
-            Email: Jacksonsolomon@gmail.com
-          </p>
+          <h3 className="text-teal-700 font-semibold text-lg">{fullName}</h3>
+          <p className="text-sm text-gray-600">Email: {email}</p>
           {onEditProfile && (
             <button
               type="button"
@@ -51,12 +49,12 @@ const TeacherDashboard = ({ onEditProfile }) => {
 
         <div className="bg-white border border-gray-200 p-6 rounded-xl shadow-sm space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Assigned Subjects
+            Assigned Subject
           </p>
-          <p className="text-lg font-semibold text-gray-900">
-            {courses.primary} &amp; {courses.secondary}
+          <p className="text-lg font-semibold text-gray-900">{subject}</p>
+          <p className="text-sm text-gray-600">
+            Qualification: {academicTitle} · Grades 5–8
           </p>
-          <p className="text-sm text-gray-600">Grades 5–8 · Semester 1</p>
         </div>
       </section>
     </div>

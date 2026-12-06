@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import backgroundImage from '../../assets/student.png';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ROLE_HOME_PATHS, useAuth } from '../../context/authHelpers';
 
 const INITIAL_FORM = {
   fullName: '',
@@ -30,16 +31,17 @@ function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const navigate = useNavigate();
+  const { registerParent } = useAuth();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setError('');
-    setSubmitted(false);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password.length < 6) {
@@ -53,8 +55,15 @@ function SignUpPage() {
     }
 
     setError('');
-    setSubmitted(true);
-    setFormData(INITIAL_FORM);
+    setSubmitting(true);
+    try {
+      const user = await registerParent(formData);
+      navigate(ROLE_HOME_PATHS[user.role] || '/parent');
+    } catch (err) {
+      setError(err.message || 'Unable to register parent account.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -144,21 +153,13 @@ function SignUpPage() {
           </div>
 
           {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
-          {submitted && (
-            <p className="text-green-700 bg-green-50 border border-green-200 rounded p-2 text-sm mt-3">
-              Registration details captured for demo preview.{' '}
-              <Link to="/" className="underline font-semibold">
-                Return to login
-              </Link>
-              .
-            </p>
-          )}
 
           <button
             type="submit"
-            className="bg-custom-blue text-white rounded-full py-2.5 mt-5 font-semibold hover:bg-blue-900 transition duration-200"
+            disabled={submitting}
+            className="bg-custom-blue text-white rounded-full py-2.5 mt-5 font-semibold hover:bg-blue-900 transition duration-200 disabled:opacity-60"
           >
-            Sign Up
+            {submitting ? 'Creating Account...' : 'Sign Up'}
           </button>
 
           <div className="text-center mt-3">

@@ -1,88 +1,101 @@
 # Student Record Management System (SRMS)
 
-A role-based React web application for managing student records, grades, academic schedules, exam timetables, and fee statuses across four user portals: **Admin**, **Teacher**, **Student**, and **Parent**.
+A full-stack monorepo web application for managing student records, grades, academic schedules, exam timetables, performance feedback, and tuition payments across **Admin**, **Teacher**, **Student**, and **Parent** portals.
 
-> **Current Status:** Interactive frontend prototype (React + Vite + Tailwind CSS) using local state and sample data. Authentication, persistent storage, and REST API integration are scheduled for upcoming milestones.
+> **Current Status:** Full-stack React + Express + PostgreSQL monorepo with JWT authentication, role-based access control (RBAC), SQL migrations/seeds, and live cross-role persistence.
 
-## Key Features by Role
+## Architecture
 
-- **Authentication Preview (`/`, `/signup`)**: Role selector login screen with client-side validation and a Parent registration form.
-- **Admin Portal (`/admin/*`)**: Dashboard overview with live student/teacher counts, Student & Teacher CRUD tables, Payment Status management with search/status filtering, Exam Schedule management by grade, and interactive Period Schedule editing.
-- **Teacher Portal (`/teacher/dashboard/*`)**: Profile overview, Grade Input table with per-component score limits (`Test 1: 20`, `Assignment: 10`, `Test 2: 20`, `Final: 50`) and class/section/search filtering, Exam Schedule search, Weekly Teaching Schedule editor, and Performance feedback form.
-- **Student Portal (`/student/*`)**: Overview cards, Semester Grade Results with calculated average and rank, Weekly Class Period timetable, Exam Schedule, and Performance summary.
-- **Parent Portal (`/parent/*`)**: Overview of linked child details, Semester Grade Results, Tuition Payment Status, Exam Schedule, and Weekly Performance report.
-
-## Tech Stack
-
-- **React** 18.3.1 & **React Router DOM** 6.26.2
-- **Vite** 5.4.8
-- **Tailwind CSS** 3.4.11 & **PostCSS** / **Autoprefixer**
-- **Framer Motion** 11.9.0
-- **React Icons** 5.3.0
-- **ESLint** 9.9.0 (React, React Hooks, React Refresh plugins)
-- **Netlify** SPA routing configuration (`SRMS/netlify.toml` & `SRMS/public/_redirects`)
+- **Frontend (`SRMS/`)**: React 18, Vite 5, Tailwind CSS 3, React Router 6, Framer Motion
+- **Backend (`server/`)**: Node.js 20, Express 4, PostgreSQL (`pg`), JWT (`jsonwebtoken`), `bcryptjs`, `zod` validation, `helmet`, `express-rate-limit`
+- **Database (`docker-compose.yml`)**: PostgreSQL 16 (`srms-postgres` on port `5433`) with SQL migrations (`server/db/migrations/`) and idempotent seed (`server/db/seed.js`)
 
 ## Project Structure
 
 ```text
-SRMS/
-├── public/
-│   ├── _redirects
-│   └── logo.png
-├── src/
-│   ├── assets/
-│   ├── components/
-│   │   ├── academic/     # Shared Student/Parent/Teacher academic views
-│   │   ├── layout/       # Shared responsive DashboardLayout & drawer nav
-│   │   └── ui/           # Shared UI primitives (StatusBadge)
-│   ├── data/             # Mock academic & admin seed datasets
-│   ├── features/
-│   │   ├── Login/        # Login & Parent signup pages
-│   │   ├── admin/        # Admin dashboard, forms & CRUD pages
-│   │   ├── teacher/      # Teacher dashboard, grade entry & schedules
-│   │   ├── student/      # Student portal entry & overview
-│   │   └── parent/       # Parent portal entry, overview & payments
-│   ├── App.jsx
-│   ├── index.css
-│   └── index.jsx
-├── index.html
-├── netlify.toml
-├── package.json
-├── tailwind.config.js
-└── vite.config.js
+.
+├── docker-compose.yml        # PostgreSQL 16 local database service
+├── package.json              # Root monorepo orchestration scripts
+├── server/
+│   ├── db/
+│   │   ├── migrations/       # Versioned SQL schema migrations
+│   │   ├── migrate.js
+│   │   └── seed.js           # Idempotent demo data seeder
+│   ├── src/
+│   │   ├── config/env.js     # Zod-validated environment config
+│   │   ├── db/pool.js        # PostgreSQL pool & transaction helper
+│   │   ├── middleware/       # JWT auth, RBAC, Zod validation, error handler
+│   │   ├── routes/           # /api/v1/{auth,admin,teacher,student,parent,reference}
+│   │   └── services/         # Shared academic & SQL ranking queries
+│   └── tests/                # node:test + supertest integration tests
+└── SRMS/
+    ├── src/
+    │   ├── components/       # DashboardLayout, ProtectedRoute, academic views, UI badges
+    │   ├── context/          # AuthContext & JWT session hydration
+    │   ├── features/         # Login, Admin, Teacher, Student, Parent portals
+    │   └── services/         # apiClient fetch wrapper
+    ├── netlify.toml
+    └── vite.config.js        # Dev proxy /api -> http://localhost:4000
 ```
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+ (verified with Node v20) and npm
+- Node.js 20+ and npm
+- Docker & Docker Compose (or a local PostgreSQL 16 instance)
 
-### Run Locally
+### 1. Install Dependencies
 
 ```bash
-cd SRMS
-npm ci
-npm run dev
+npm --prefix server install
+npm --prefix SRMS ci
 ```
 
-The dev server starts at `http://localhost:3000`.
-
-### Scripts
+### 2. Configure & Start PostgreSQL
 
 ```bash
-npm run lint      # Run ESLint across the project
-npm run build     # Build production bundle into SRMS/dist
-npm run preview   # Preview the production build locally
+cp server/.env.example server/.env
+npm run db:up
+npm run db:migrate
+npm run db:seed
+```
+
+### 3. Run API & Frontend
+
+In two terminals from the repository root:
+
+```bash
+npm run dev:api   # Express REST API on http://localhost:4000
+npm run dev:web   # Vite frontend on http://localhost:3000 (proxies /api -> :4000)
+```
+
+### Demo Accounts (Seeded)
+
+All seeded accounts share the password `Password123!` (or use the **Quick Demo Sign-In** buttons on the login screen):
+
+| Role | Identifier | Portal Route |
+| :--- | :--- | :--- |
+| Admin | `admin@srms-academy.edu` | `/admin` |
+| Teacher | `teacher@srms-academy.edu` | `/teacher/dashboard` |
+| Student | `ST/4536/7` (or `abebe.kebede@srms-academy.edu`) | `/student` |
+| Parent | `parent@srms-academy.edu` | `/parent` |
+
+## Verification Scripts
+
+```bash
+npm run lint      # ESLint across SRMS/ and server/
+npm run test:api  # Backend integration tests against PostgreSQL
+npm run build     # Production Vite bundle in SRMS/dist
 ```
 
 ## Roadmap
 
 1. **Milestone 1 (Complete):** Repo hygiene, case-sensitive Linux build fixes, ESLint cleanup, routing/layout repairs, and CRUD/schedule bug fixes.
 2. **Milestone 2 (Complete):** Shared responsive `DashboardLayout` with mobile drawer, Student/Parent component deduplication, shared `StatusBadge`, and live Admin metrics/search.
-3. **Milestone 3:** Backend REST API integration, real authentication & role-based route guards, and cross-role data persistence.
-4. **Milestone 4:** Analytics charts, printable/PDF report cards, CSV import/export, and 1-click demo role access.
-5. **Milestone 5:** Unit/component tests (Vitest + Testing Library), E2E smoke tests (Playwright), and GitHub Actions CI.
+3. **Milestone 3 (Complete):** Express + PostgreSQL + JWT monorepo backend, RBAC middleware, cross-role persistence, and frontend `AuthContext` + `ProtectedRoute` wiring.
+4. **Milestone 4:** Analytics charts, printable/PDF report cards, CSV import/export, and enhanced reporting.
+5. **Milestone 5:** Frontend unit/component tests (Vitest + Testing Library), Playwright E2E tests, and GitHub Actions CI.
 
 ## License
 

@@ -11,6 +11,7 @@ import {
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import SchoolAboutView from "../../components/academic/SchoolAboutView";
 import NotFoundView from "../../components/academic/NotFoundView";
+import { useAuth } from "../../context/authHelpers";
 import teacherAvatar from "../../assets/teacher.png";
 import Dashboard from "./pages/TeacherDashboard";
 import InputGrade from "./pages/InputGrade";
@@ -28,10 +29,13 @@ const TEACHER_NAV_ITEMS = [
 ];
 
 const TeacherDashboard = () => {
+  const { user, updatePassword } = useAuth();
   const [profilePicture, setProfilePicture] = useState(teacherAvatar);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
+  const [modalError, setModalError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleProfilePictureChange = (e) => {
     const selectedFile = e.target.files?.[0];
@@ -44,21 +48,35 @@ const TeacherDashboard = () => {
     }
   };
 
-  const handlePasswordChange = (e) => {
+  const handlePasswordChange = async (e) => {
     e.preventDefault();
-    setNewPassword("");
-    setStatusMessage("Profile preferences updated.");
-    setIsModalOpen(false);
+    setModalError("");
+    setSaving(true);
+    try {
+      await updatePassword(newPassword);
+      setNewPassword("");
+      setStatusMessage("Password updated successfully.");
+      setIsModalOpen(false);
+    } catch (err) {
+      setModalError(err.message || "Failed to update password.");
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const displayName = user?.fullName || "Teacher";
 
   return (
     <DashboardLayout
       roleLabel="Teacher"
-      userName="Mr. Jackson"
+      userName={displayName}
       avatarSrc={profilePicture}
       navItems={TEACHER_NAV_ITEMS}
       accent="teal"
-      onProfileClick={() => setIsModalOpen(true)}
+      onProfileClick={() => {
+        setModalError("");
+        setIsModalOpen(true);
+      }}
     >
       {statusMessage && (
         <div className="mb-4 rounded-lg bg-teal-50 border border-teal-200 px-4 py-2 text-sm text-teal-800 flex items-center justify-between">
@@ -115,21 +133,26 @@ const TeacherDashboard = () => {
                 className="text-xs text-gray-600"
               />
             </div>
+            {modalError && (
+              <p className="text-xs text-red-600 mb-2">{modalError}</p>
+            )}
             <form onSubmit={handlePasswordChange} className="space-y-3">
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="New Password"
+                placeholder="New Password (min 6 chars)"
+                minLength={6}
                 className="border border-gray-300 rounded-lg p-2.5 w-full text-sm"
                 required
               />
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="flex-1 bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700"
+                  disabled={saving}
+                  className="flex-1 bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-700 disabled:opacity-60"
                 >
-                  Update
+                  {saving ? "Saving..." : "Update"}
                 </button>
                 <button
                   type="button"

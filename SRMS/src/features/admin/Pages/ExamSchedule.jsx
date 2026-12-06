@@ -1,7 +1,8 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
+import { apiRequest } from "../../../services/apiClient";
 
-const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
+const ExamSchedule = ({ examSchedules, onRefresh }) => {
   const [selectedGrade, setSelectedGrade] = useState("Grade 7");
   const [newSection, setNewSection] = useState("");
   const [newSubject, setNewSubject] = useState("");
@@ -9,6 +10,7 @@ const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
   const [newLocation, setNewLocation] = useState("");
   const [newExaminer, setNewExaminer] = useState("");
   const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const resetForm = () => {
@@ -20,7 +22,7 @@ const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
     setEditingId(null);
   };
 
-  const handleAddOrEditSchedule = (e) => {
+  const handleAddOrEditSchedule = async (e) => {
     e.preventDefault();
 
     if (!selectedGrade) {
@@ -29,25 +31,34 @@ const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
     }
 
     setErrorMessage("");
-    const schedulePayload = {
-      id: editingId || crypto.randomUUID(),
-      grade: selectedGrade,
-      section: newSection,
-      subject: newSubject,
-      date: newDate,
-      location: newLocation,
-      examiner: newExaminer,
-    };
-
-    if (editingId) {
-      setExamSchedules((prev) =>
-        prev.map((item) => (item.id === editingId ? schedulePayload : item))
-      );
-    } else {
-      setExamSchedules((prev) => [...prev, schedulePayload]);
+    setSaving(true);
+    try {
+      const payload = {
+        grade: selectedGrade,
+        section: newSection,
+        subject: newSubject,
+        date: newDate,
+        location: newLocation,
+        examiner: newExaminer,
+      };
+      if (editingId) {
+        await apiRequest(`/admin/exams/${editingId}`, {
+          method: "PATCH",
+          body: payload,
+        });
+      } else {
+        await apiRequest("/admin/exams", {
+          method: "POST",
+          body: payload,
+        });
+      }
+      resetForm();
+      await onRefresh();
+    } catch (err) {
+      setErrorMessage(err.message || "Failed to save exam schedule.");
+    } finally {
+      setSaving(false);
     }
-
-    resetForm();
   };
 
   const handleEdit = (schedule) => {
@@ -61,10 +72,16 @@ const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
     setErrorMessage("");
   };
 
-  const handleDelete = (id) => {
-    setExamSchedules((prev) => prev.filter((item) => item.id !== id));
-    if (editingId === id) {
-      resetForm();
+  const handleDelete = async (id) => {
+    setErrorMessage("");
+    try {
+      await apiRequest(`/admin/exams/${id}`, { method: "DELETE" });
+      if (editingId === id) {
+        resetForm();
+      }
+      await onRefresh();
+    } catch (err) {
+      setErrorMessage(err.message || "Failed to delete exam schedule.");
     }
   };
 
@@ -73,9 +90,9 @@ const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
   );
 
   return (
-    <div className="p-6 bg-white rounded-lg shadow">
-      <div className="mb-4">
-        <label htmlFor="exam-grade" className="block text-xl font-bold mb-1">
+    <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 space-y-6">
+      <div>
+        <label htmlFor="exam-grade" className="block text-sm font-semibold text-gray-700 mb-1">
           Select Grade:
         </label>
         <select
@@ -85,7 +102,8 @@ const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
             setSelectedGrade(e.target.value);
             setErrorMessage("");
           }}
-          className="border rounded w-full p-2"
+          className="border rounded-lg w-full sm:w-64 p-2 bg-white text-sm"
+          required
         >
           <option value="">Select Grade</option>
           <option value="Grade 5">Grade 5</option>
@@ -95,147 +113,131 @@ const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
         </select>
       </div>
 
-      <h2 className="text-xl font-bold">
-        Exam Schedule {selectedGrade ? `for ${selectedGrade}` : ""}
-      </h2>
+      <div>
+        <h2 className="text-xl font-bold text-gray-900 mb-3">
+          Exam Schedule for {selectedGrade || "Select a Grade"}
+        </h2>
 
-      <div className="overflow-x-auto mt-4">
-        <table className="min-w-full bg-white border border-gray-300">
-          <thead>
-            <tr>
-              <th className="border px-4 py-2">Section</th>
-              <th className="border px-4 py-2">Subject</th>
-              <th className="border px-4 py-2">Date</th>
-              <th className="border px-4 py-2">Location</th>
-              <th className="border px-4 py-2">Examiner</th>
-              <th className="border px-4 py-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredSchedules.map((schedule) => (
-              <tr key={schedule.id}>
-                <td className="border px-4 py-2">{schedule.section}</td>
-                <td className="border px-4 py-2">{schedule.subject}</td>
-                <td className="border px-4 py-2">{schedule.date}</td>
-                <td className="border px-4 py-2">{schedule.location}</td>
-                <td className="border px-4 py-2">{schedule.examiner}</td>
-                <td className="border px-4 py-2">
-                  <button
-                    type="button"
-                    onClick={() => handleEdit(schedule)}
-                    className="bg-yellow-500 text-white px-3 py-1 mr-2 rounded hover:bg-yellow-600"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(schedule.id)}
-                    className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-
-            {filteredSchedules.length === 0 && (
+        <div className="overflow-x-auto">
+          <table className="min-w-full bg-white border border-gray-200 text-sm">
+            <thead className="bg-gray-50 text-xs uppercase text-gray-600">
               <tr>
-                <td colSpan="6" className="border px-4 py-2 text-center text-gray-500">
-                  {selectedGrade
-                    ? `No schedules found for ${selectedGrade}.`
-                    : "Select a grade to view or add exam schedules."}
-                </td>
+                <th className="border px-4 py-2.5 text-left">Section</th>
+                <th className="border px-4 py-2.5 text-left">Subject</th>
+                <th className="border px-4 py-2.5 text-left">Date</th>
+                <th className="border px-4 py-2.5 text-left">Location</th>
+                <th className="border px-4 py-2.5 text-left">Examiner</th>
+                <th className="border px-4 py-2.5 text-left">Actions</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filteredSchedules.map((schedule) => (
+                <tr key={schedule.id} className="hover:bg-gray-50">
+                  <td className="border px-4 py-2.5">{schedule.section}</td>
+                  <td className="border px-4 py-2.5 font-medium">{schedule.subject}</td>
+                  <td className="border px-4 py-2.5">{schedule.date}</td>
+                  <td className="border px-4 py-2.5">{schedule.location}</td>
+                  <td className="border px-4 py-2.5">{schedule.examiner}</td>
+                  <td className="border px-4 py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(schedule)}
+                      className="bg-yellow-500 text-white px-3 py-1 mr-2 rounded text-xs hover:bg-yellow-600"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(schedule.id)}
+                      className="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+
+              {filteredSchedules.length === 0 && (
+                <tr>
+                  <td colSpan="6" className="border px-4 py-6 text-center text-gray-500">
+                    {selectedGrade
+                      ? `No schedules found for ${selectedGrade}.`
+                      : "Please select a grade to view or add schedules."}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <form onSubmit={handleAddOrEditSchedule} className="mt-8">
+      <form onSubmit={handleAddOrEditSchedule} className="pt-4 border-t border-gray-200 space-y-4">
+        <h3 className="text-base font-semibold text-gray-900">
+          {editingId ? "Edit Exam Schedule" : "Add Exam Schedule"}
+        </h3>
         {errorMessage && (
-          <p className="mb-4 rounded bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">
+          <div className="p-3 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm">
             {errorMessage}
-          </p>
+          </div>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="exam-section" className="block mb-1 font-medium">
-              Section
-            </label>
-            <input
-              id="exam-section"
-              type="text"
-              value={newSection}
-              onChange={(e) => setNewSection(e.target.value)}
-              className="border rounded w-full p-2"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="exam-subject" className="block mb-1 font-medium">
-              Subject
-            </label>
-            <input
-              id="exam-subject"
-              type="text"
-              value={newSubject}
-              onChange={(e) => setNewSubject(e.target.value)}
-              className="border rounded w-full p-2"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="exam-date" className="block mb-1 font-medium">
-              Date
-            </label>
-            <input
-              id="exam-date"
-              type="date"
-              value={newDate}
-              onChange={(e) => setNewDate(e.target.value)}
-              className="border rounded w-full p-2"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="exam-location" className="block mb-1 font-medium">
-              Location
-            </label>
-            <input
-              id="exam-location"
-              type="text"
-              value={newLocation}
-              onChange={(e) => setNewLocation(e.target.value)}
-              className="border rounded w-full p-2"
-              required
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label htmlFor="exam-examiner" className="block mb-1 font-medium">
-              Examiner
-            </label>
-            <input
-              id="exam-examiner"
-              type="text"
-              value={newExaminer}
-              onChange={(e) => setNewExaminer(e.target.value)}
-              className="border rounded w-full p-2"
-              required
-            />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <input
+            type="text"
+            placeholder="Section (e.g. B)"
+            value={newSection}
+            onChange={(e) => setNewSection(e.target.value)}
+            className="border rounded-lg p-2 text-sm"
+            required
+          />
+          <input
+            type="text"
+            placeholder="Subject"
+            value={newSubject}
+            onChange={(e) => setNewSubject(e.target.value)}
+            className="border rounded-lg p-2 text-sm"
+            required
+          />
+          <input
+            type="date"
+            value={newDate}
+            onChange={(e) => setNewDate(e.target.value)}
+            className="border rounded-lg p-2 text-sm"
+            required
+          />
+          <input
+            type="text"
+            placeholder="Location (e.g. Room A101)"
+            value={newLocation}
+            onChange={(e) => setNewLocation(e.target.value)}
+            className="border rounded-lg p-2 text-sm"
+            required
+          />
+          <input
+            type="text"
+            placeholder="Examiner"
+            value={newExaminer}
+            onChange={(e) => setNewExaminer(e.target.value)}
+            className="border rounded-lg p-2 text-sm"
+            required
+          />
         </div>
-        <div className="mt-4 flex gap-2">
+        <div className="flex gap-2">
           <button
             type="submit"
-            className="bg-blue-600 text-white rounded px-4 py-2 hover:bg-blue-700"
+            disabled={saving}
+            className="bg-custom-blue text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-95 disabled:opacity-60"
           >
-            {editingId ? "Update Exam Schedule" : "Add Exam Schedule"}
+            {saving
+              ? "Saving..."
+              : editingId
+              ? "Update Exam Schedule"
+              : "Add Exam Schedule"}
           </button>
           {editingId && (
             <button
               type="button"
               onClick={resetForm}
-              className="bg-gray-200 text-gray-800 rounded px-4 py-2 hover:bg-gray-300"
+              className="bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm hover:bg-gray-300"
             >
               Cancel
             </button>
@@ -258,7 +260,7 @@ ExamSchedule.propTypes = {
       examiner: PropTypes.string.isRequired,
     })
   ).isRequired,
-  setExamSchedules: PropTypes.func.isRequired,
+  onRefresh: PropTypes.func.isRequired,
 };
 
 export default ExamSchedule;

@@ -14,7 +14,7 @@ import ExamScheduleView from "../../components/academic/ExamScheduleView";
 import PerformanceReportView from "../../components/academic/PerformanceReportView";
 import SchoolAboutView from "../../components/academic/SchoolAboutView";
 import NotFoundView from "../../components/academic/NotFoundView";
-import { STUDENT_PROFILE } from "../../data/mockAcademicData";
+import { useAuth } from "../../context/authHelpers";
 import studentAvatar from "../../assets/Vector.png";
 import Dashboard from "./Pages/Dashboard";
 
@@ -28,19 +28,22 @@ const STUDENT_NAV_ITEMS = [
 ];
 
 function StudentDashboard() {
+  const { user } = useAuth();
+  const displayName = user?.fullName || "Student";
+
   return (
     <DashboardLayout
       roleLabel="Student"
-      userName={STUDENT_PROFILE.studentName}
+      userName={displayName}
       avatarSrc={studentAvatar}
       navItems={STUDENT_NAV_ITEMS}
       accent="blue"
     >
       <Routes>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/grade" element={<GradeResultsView />} />
+        <Route path="/grade" element={<GradeResultsView endpointBase="/student" />} />
         <Route path="/period" element={<WeeklyPeriodView />} />
-        <Route path="/exams" element={<ExamScheduleView />} />
+        <Route path="/exams" element={<ExamScheduleView endpointBase="/student" />} />
         <Route
           path="/performance"
           element={<PerformanceReportView audience="student" />}
