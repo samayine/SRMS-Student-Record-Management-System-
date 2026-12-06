@@ -31,13 +31,19 @@ SRMS/
 │   └── logo.png
 ├── src/
 │   ├── assets/
+│   ├── components/
+│   │   ├── academic/     # Shared Student/Parent/Teacher academic views
+│   │   ├── layout/       # Shared responsive DashboardLayout & drawer nav
+│   │   └── ui/           # Shared UI primitives (StatusBadge)
+│   ├── data/             # Mock academic & admin seed datasets
 │   ├── features/
 │   │   ├── Login/        # Login & Parent signup pages
 │   │   ├── admin/        # Admin dashboard, forms & CRUD pages
 │   │   ├── teacher/      # Teacher dashboard, grade entry & schedules
-│   │   ├── student/      # Student portal pages & components
-│   │   └── parent/       # Parent portal pages & components
+│   │   ├── student/      # Student portal entry & overview
+│   │   └── parent/       # Parent portal entry, overview & payments
 │   ├── App.jsx
+│   ├── index.css
 │   └── index.jsx
 ├── index.html
 ├── netlify.toml
@@ -73,7 +79,7 @@ npm run preview   # Preview the production build locally
 ## Roadmap
 
 1. **Milestone 1 (Complete):** Repo hygiene, case-sensitive Linux build fixes, ESLint cleanup, routing/layout repairs, and CRUD/schedule bug fixes.
-2. **Milestone 2:** Shared dashboard shell, Student/Parent component deduplication, and full mobile drawer navigation.
+2. **Milestone 2 (Complete):** Shared responsive `DashboardLayout` with mobile drawer, Student/Parent component deduplication, shared `StatusBadge`, and live Admin metrics/search.
 3. **Milestone 3:** Backend REST API integration, real authentication & role-based route guards, and cross-role data persistence.
 4. **Milestone 4:** Analytics charts, printable/PDF report cards, CSV import/export, and 1-click demo role access.
 5. **Milestone 5:** Unit/component tests (Vitest + Testing Library), E2E smoke tests (Playwright), and GitHub Actions CI.

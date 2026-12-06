@@ -1,10 +1,5 @@
+import StatusBadge from "../../../components/ui/StatusBadge";
 import { PARENT_PAYMENTS } from "../../../data/mockAcademicData";
-
-const STATUS_BADGE_CLASSES = {
-  Paid: "bg-green-100 text-green-800",
-  Pending: "bg-amber-100 text-amber-800",
-  Unpaid: "bg-red-100 text-red-800",
-};
 
 function PaymentStatus() {
   return (
@@ -45,13 +40,7 @@ function PaymentStatus() {
                 <td className="py-3.5 px-4 text-gray-700">{payment.term}</td>
                 <td className="py-3.5 px-4 font-medium">{payment.amount}</td>
                 <td className="py-3.5 px-4">
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      STATUS_BADGE_CLASSES[payment.status] || "bg-gray-100 text-gray-800"
-                    }`}
-                  >
-                    {payment.status}
-                  </span>
+                  <StatusBadge status={payment.status} />
                 </td>
                 <td className="py-3.5 px-4 text-gray-600">
                   {payment.paymentDate}

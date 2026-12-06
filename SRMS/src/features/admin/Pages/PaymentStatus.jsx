@@ -1,4 +1,6 @@
 import { useState } from "react";
+import PropTypes from "prop-types";
+import StatusBadge from "../../../components/ui/StatusBadge";
 
 const EMPTY_FORM = {
   studentName: "",
@@ -8,33 +10,7 @@ const EMPTY_FORM = {
   method: "",
 };
 
-const PaymentStatus = () => {
-  const [payments, setPayments] = useState([
-    {
-      id: "pay-1",
-      studentName: "Abebe Kebede",
-      amount: 100,
-      status: "Paid",
-      date: "2024-09-01",
-      method: "Bank Transfer",
-    },
-    {
-      id: "pay-2",
-      studentName: "Chala G/hiwot",
-      amount: 150,
-      status: "Pending",
-      date: "2024-09-10",
-      method: "Cash",
-    },
-    {
-      id: "pay-3",
-      studentName: "Abraham Yohannes",
-      amount: 200,
-      status: "Paid",
-      date: "2024-09-05",
-      method: "Mobile Payment",
-    },
-  ]);
+const PaymentStatus = ({ payments, setPayments }) => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
@@ -198,7 +174,9 @@ const PaymentStatus = () => {
                 <tr key={payment.id}>
                   <td className="border px-4 py-2">{payment.studentName}</td>
                   <td className="border px-4 py-2">{payment.amount} Birr</td>
-                  <td className="border px-4 py-2">{payment.status}</td>
+                  <td className="border px-4 py-2">
+                    <StatusBadge status={payment.status} />
+                  </td>
                   <td className="border px-4 py-2">{payment.date}</td>
                   <td className="border px-4 py-2">{payment.method}</td>
                   <td className="border px-4 py-2">
@@ -225,6 +203,20 @@ const PaymentStatus = () => {
       </div>
     </div>
   );
+};
+
+PaymentStatus.propTypes = {
+  payments: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      studentName: PropTypes.string.isRequired,
+      amount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+      status: PropTypes.string.isRequired,
+      date: PropTypes.string.isRequired,
+      method: PropTypes.string.isRequired,
+    })
+  ).isRequired,
+  setPayments: PropTypes.func.isRequired,
 };
 
 export default PaymentStatus;

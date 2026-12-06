@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
-const AddStudentForm = ({ setStudents, editIndex, students, onSaveEdit }) => {
+const AddStudentForm = ({
+  setStudents,
+  editIndex,
+  students,
+  onSaveEdit,
+  onCancelEdit,
+}) => {
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -64,7 +70,7 @@ const AddStudentForm = ({ setStudents, editIndex, students, onSaveEdit }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 bg-gray-200 rounded-lg mb-4">
+    <form onSubmit={handleSubmit} className="p-4 bg-gray-50 border border-gray-200 rounded-xl">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
           <input
@@ -133,12 +139,23 @@ const AddStudentForm = ({ setStudents, editIndex, students, onSaveEdit }) => {
           />
         </div>
       </div>
-      <button
-        type="submit"
-        className="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg"
-      >
-        {editIndex !== null ? "Save Changes" : "Add Student"}
-      </button>
+      <div className="mt-4 flex gap-2">
+        <button
+          type="submit"
+          className="px-4 py-2 bg-custom-blue text-white rounded-lg text-sm font-medium hover:opacity-95"
+        >
+          {editIndex !== null ? "Save Changes" : "Add Student"}
+        </button>
+        {editIndex !== null && onCancelEdit && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg text-sm font-medium hover:bg-gray-300"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 };
@@ -158,6 +175,7 @@ AddStudentForm.propTypes = {
     })
   ).isRequired,
   onSaveEdit: PropTypes.func.isRequired,
+  onCancelEdit: PropTypes.func,
 };
 
 export default AddStudentForm;

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import AddTeacherForm from "../Components/AddTeacherForm";
-import { FaEdit, FaTrashAlt } from "react-icons/fa";
+import { FaEdit, FaSearch, FaTrashAlt } from "react-icons/fa";
 
 const ManageTeachers = ({ teachers, setTeachers }) => {
   const [editingIndex, setEditingIndex] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleEdit = (index) => {
     setEditingIndex(index);
@@ -28,54 +29,82 @@ const ManageTeachers = ({ teachers, setTeachers }) => {
     setEditingIndex(null);
   };
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleTeachers = teachers
+    .map((teacher, index) => ({ teacher, index }))
+    .filter(({ teacher }) => {
+      if (!normalizedQuery) return true;
+      const fullName = `${teacher.firstName} ${teacher.middleName} ${teacher.lastName}`.toLowerCase();
+      return (
+        fullName.includes(normalizedQuery) ||
+        teacher.subject.toLowerCase().includes(normalizedQuery) ||
+        teacher.email.toLowerCase().includes(normalizedQuery)
+      );
+    });
+
   return (
-    <div className="p-6 bg-white rounded-lg shadow">
-      <h2 className="text-xl font-bold mb-4">Manage Teachers</h2>
+    <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-xl font-bold text-gray-900">Manage Teachers</h2>
+        <div className="relative w-full sm:w-72">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by name, subject, or email..."
+            className="w-full border border-gray-300 rounded-lg py-2 pl-9 pr-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+        </div>
+      </div>
 
       <AddTeacherForm
         setTeachers={setTeachers}
         teachers={teachers}
         editIndex={editingIndex}
         onSaveEdit={handleSaveEdit}
+        onCancelEdit={() => setEditingIndex(null)}
       />
 
-      <div className="overflow-x-auto mt-6">
-        <table className="min-w-full bg-white border border-gray-300">
-          <thead>
+      <div className="overflow-x-auto">
+        <table className="min-w-full bg-white border border-gray-200 text-sm">
+          <thead className="bg-gray-50 text-xs uppercase text-gray-600">
             <tr>
-              <th className="border px-4 py-2">First Name</th>
-              <th className="border px-4 py-2">Middle Name</th>
-              <th className="border px-4 py-2">Last Name</th>
-              <th className="border px-4 py-2">Subject</th>
-              <th className="border px-4 py-2">Email</th>
-              <th className="border px-4 py-2">Phone</th>
-              <th className="border px-4 py-2">Title (Academic Level)</th>
-              <th className="border px-4 py-2">Actions</th>
+              <th className="border px-4 py-2.5 text-left">First Name</th>
+              <th className="border px-4 py-2.5 text-left">Middle Name</th>
+              <th className="border px-4 py-2.5 text-left">Last Name</th>
+              <th className="border px-4 py-2.5 text-left">Subject</th>
+              <th className="border px-4 py-2.5 text-left">Email</th>
+              <th className="border px-4 py-2.5 text-left">Phone</th>
+              <th className="border px-4 py-2.5 text-left">Title</th>
+              <th className="border px-4 py-2.5 text-left">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {teachers.length === 0 ? (
+            {visibleTeachers.length === 0 ? (
               <tr>
-                <td colSpan="8" className="border px-4 py-2 text-center text-gray-500">
-                  No teachers added yet. Use the form above to add a teacher.
+                <td colSpan="8" className="border px-4 py-6 text-center text-gray-500">
+                  {teachers.length === 0
+                    ? "No teachers added yet. Use the form above to add a teacher."
+                    : "No teachers match your search filter."}
                 </td>
               </tr>
             ) : (
-              teachers.map((teacher, index) => (
-                <tr key={teacher.email || index}>
-                  <td className="border px-4 py-2">{teacher.firstName}</td>
-                  <td className="border px-4 py-2">{teacher.middleName}</td>
-                  <td className="border px-4 py-2">{teacher.lastName}</td>
-                  <td className="border px-4 py-2">{teacher.subject}</td>
-                  <td className="border px-4 py-2">{teacher.email}</td>
-                  <td className="border px-4 py-2">{teacher.phone}</td>
-                  <td className="border px-4 py-2">{teacher.title}</td>
-                  <td className="border px-4 py-2">
+              visibleTeachers.map(({ teacher, index }) => (
+                <tr key={teacher.email || index} className="hover:bg-gray-50">
+                  <td className="border px-4 py-2.5 font-medium">{teacher.firstName}</td>
+                  <td className="border px-4 py-2.5">{teacher.middleName}</td>
+                  <td className="border px-4 py-2.5">{teacher.lastName}</td>
+                  <td className="border px-4 py-2.5">{teacher.subject}</td>
+                  <td className="border px-4 py-2.5">{teacher.email}</td>
+                  <td className="border px-4 py-2.5">{teacher.phone}</td>
+                  <td className="border px-4 py-2.5">{teacher.title}</td>
+                  <td className="border px-4 py-2.5">
                     <button
                       type="button"
                       onClick={() => handleEdit(index)}
                       aria-label={`Edit ${teacher.firstName}`}
-                      className="text-yellow-600 hover:text-yellow-700 mr-2"
+                      className="text-yellow-600 hover:text-yellow-700 mr-3"
                     >
                       <FaEdit />
                     </button>

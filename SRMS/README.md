@@ -8,9 +8,9 @@ Frontend application for managing student records, grades, academic schedules, e
 
 - **Login & Parent Signup (`/`, `/signup`)**: Role-based portal navigation with form validation and password visibility toggles.
 - **Admin Dashboard (`/admin/*`)**:
-  - Live student and teacher counts with Quick Actions links
-  - Student & Teacher add/edit/delete management
-  - Payment status tracking with search and status filters (`Paid`, `Pending`, `Unpaid`)
+  - Live student, teacher, pending fee, and exam KPIs with Quick Actions links
+  - Searchable Student & Teacher add/edit/delete management
+  - Payment status tracking with search, status filters (`Paid`, `Pending`, `Unpaid`), and semantic badges
   - Grade-level Exam Schedule CRUD and interactive Period Schedule editor
 - **Teacher Dashboard (`/teacher/dashboard/*`)**:
   - Profile view and preferences modal

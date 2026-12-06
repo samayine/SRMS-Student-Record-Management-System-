@@ -1,8 +1,8 @@
 import { useState } from "react";
+import PropTypes from "prop-types";
 
-const ExamSchedule = () => {
-  const [selectedGrade, setSelectedGrade] = useState("");
-  const [examSchedules, setExamSchedules] = useState([]);
+const ExamSchedule = ({ examSchedules, setExamSchedules }) => {
+  const [selectedGrade, setSelectedGrade] = useState("Grade 7");
   const [newSection, setNewSection] = useState("");
   const [newSubject, setNewSubject] = useState("");
   const [newDate, setNewDate] = useState("");
@@ -244,6 +244,21 @@ const ExamSchedule = () => {
       </form>
     </div>
   );
+};
+
+ExamSchedule.propTypes = {
+  examSchedules: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      grade: PropTypes.string.isRequired,
+      section: PropTypes.string.isRequired,
+      subject: PropTypes.string.isRequired,
+      date: PropTypes.string.isRequired,
+      location: PropTypes.string.isRequired,
+      examiner: PropTypes.string.isRequired,
+    })
+  ).isRequired,
+  setExamSchedules: PropTypes.func.isRequired,
 };
 
 export default ExamSchedule;

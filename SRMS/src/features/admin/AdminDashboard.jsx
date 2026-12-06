@@ -9,6 +9,12 @@ import {
   FaClock,
 } from "react-icons/fa";
 import DashboardLayout from "../../components/layout/DashboardLayout";
+import {
+  INITIAL_STUDENTS,
+  INITIAL_TEACHERS,
+  INITIAL_PAYMENTS,
+  INITIAL_EXAM_SCHEDULES,
+} from "../../data/mockAdminData";
 import Dashboard from "./Pages/Dashboard";
 import ManageStudents from "./Pages/ManageStudents";
 import ManageTeachers from "./Pages/ManageTeachers";
@@ -26,8 +32,14 @@ const ADMIN_NAV_ITEMS = [
 ];
 
 const AdminDashboard = () => {
-  const [teachers, setTeachers] = useState([]);
-  const [students, setStudents] = useState([]);
+  const [teachers, setTeachers] = useState(INITIAL_TEACHERS);
+  const [students, setStudents] = useState(INITIAL_STUDENTS);
+  const [payments, setPayments] = useState(INITIAL_PAYMENTS);
+  const [examSchedules, setExamSchedules] = useState(INITIAL_EXAM_SCHEDULES);
+
+  const outstandingPaymentsCount = payments.filter(
+    (p) => p.status !== "Paid"
+  ).length;
 
   return (
     <DashboardLayout
@@ -43,6 +55,8 @@ const AdminDashboard = () => {
             <Dashboard
               studentCount={students.length}
               teacherCount={teachers.length}
+              outstandingPaymentsCount={outstandingPaymentsCount}
+              examCount={examSchedules.length}
             />
           }
         />
@@ -64,8 +78,21 @@ const AdminDashboard = () => {
             />
           }
         />
-        <Route path="/paymentstatus" element={<PaymentStatus />} />
-        <Route path="/examschedule" element={<ExamSchedule />} />
+        <Route
+          path="/paymentstatus"
+          element={
+            <PaymentStatus payments={payments} setPayments={setPayments} />
+          }
+        />
+        <Route
+          path="/examschedule"
+          element={
+            <ExamSchedule
+              examSchedules={examSchedules}
+              setExamSchedules={setExamSchedules}
+            />
+          }
+        />
         <Route path="/period" element={<Period />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
