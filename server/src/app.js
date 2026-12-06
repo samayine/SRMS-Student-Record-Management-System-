@@ -6,6 +6,11 @@ import rateLimit from "express-rate-limit";
 import { env } from "./config/env.js";
 import { query } from "./db/pool.js";
 import authRoutes from "./routes/auth.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
+import teacherRoutes from "./routes/teacher.routes.js";
+import studentRoutes from "./routes/student.routes.js";
+import parentRoutes from "./routes/parent.routes.js";
+import referenceRoutes from "./routes/reference.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -40,6 +45,11 @@ app.get("/api/v1/health", async (_req, res, next) => {
 });
 
 app.use("/api/v1/auth", authLimiter, authRoutes);
+app.use("/api/v1/reference", referenceRoutes);
+app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/teacher", teacherRoutes);
+app.use("/api/v1/student", studentRoutes);
+app.use("/api/v1/parent", parentRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

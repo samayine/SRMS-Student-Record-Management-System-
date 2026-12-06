@@ -1,0 +1,78 @@
+import { Router } from "express";
+import { z } from "zod";
+import { requireAuth, requireRole } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import {
+  getClassExamSchedule,
+  getClassPeriodSchedule,
+  getStudentContextByUserId,
+  getStudentGradesWithStats,
+  getStudentOverview,
+  getStudentPerformanceNotes,
+} from "../services/academic.service.js";
+
+const router = Router();
+router.use(requireAuth, requireRole("student"));
+
+const semesterQuerySchema = z.object({
+  semester: z.coerce.number().int().min(1).max(2).default(1),
+});
+
+router.get("/overview", async (req, res, next) => {
+  try {
+    const student = await getStudentContextByUserId(req.user.id);
+    const data = await getStudentOverview(student);
+    return res.json(data);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get(
+  "/grades",
+  validate({ query: semesterQuerySchema }),
+  async (req, res, next) => {
+    try {
+      const student = await getStudentContextByUserId(req.user.id);
+      const data = await getStudentGradesWithStats(
+        student,
+        req.validated.query.semester
+      );
+      return res.json(data);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.get("/exams", async (req, res, next) => {
+  try {
+    const student = await getStudentContextByUserId(req.user.id);
+    const exams = await getClassExamSchedule(student.class_id);
+    return res.json({ exams });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get("/periods", async (req, res, next) => {
+  try {
+    const student = await getStudentContextByUserId(req.user.id);
+    const data = await getClassPeriodSchedule(student.class_id);
+    return res.json(data);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get("/performance", async (req, res, next) => {
+  try {
+    const student = await getStudentContextByUserId(req.user.id);
+    const notes = await getStudentPerformanceNotes(student.id);
+    return res.json({ notes });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+export default router;
