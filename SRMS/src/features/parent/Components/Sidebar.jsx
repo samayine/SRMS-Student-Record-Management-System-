@@ -1,57 +1,46 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import "../Styles/Sidebar.css";
+import {
+  FaHome,
+  FaClipboard,
+  FaCalendarAlt,
+  FaChartLine,
+  FaMoneyCheckAlt,
+  FaInfoCircle,
+} from "react-icons/fa";
 
-import { FaHome, FaClipboard, FaClock } from "react-icons/fa";
+const navItems = [
+  { to: "/parent", label: "Dashboard", icon: FaHome, end: true },
+  { to: "/parent/grade", label: "Grade Result", icon: FaClipboard },
+  { to: "/parent/exams", label: "Exam Schedule", icon: FaCalendarAlt },
+  { to: "/parent/performance", label: "Performance", icon: FaChartLine },
+  { to: "/parent/paymentstatus", label: "Payment Status", icon: FaMoneyCheckAlt },
+  { to: "/parent/about", label: "About Us", icon: FaInfoCircle },
+];
 
 const Sidebar = () => {
   return (
-    <aside className="sidebar w-64 bg-white border-r shadow-lg flex flex-col pt-16">
+    <aside className="sidebar w-64 bg-white border-r shadow-lg flex flex-col pt-4">
       <nav className="sidebar__nav flex flex-col flex-grow">
-        <ul className="sidebar__list space-y-4 p-6">
-          <li className="sidebar__item flex items-center text-purple-600 font-semibold">
-            <FaHome className="sidebar__icon mr-3" />
-            <Link to="/parent" className="sidebar__link">
-              Dashboard
-            </Link>
-          </li>
-          <li className="sidebar__item flex items-center text-gray-600 hover:text-purple-600">
-            <FaClipboard className="sidebar__icon mr-3" />
-            <Link to="/parent/grade" className="sidebar__link">
-              Grade Result
-            </Link>
-          </li>
-          {/* <li className="sidebar__item flex items-center text-gray-600 hover:text-purple-600">
-            <FaCalendarAlt className="sidebar__icon mr-3" />
-            <Link to="/parent/report" className="sidebar__link">
-              Reports
-            </Link>
-          </li> */}
-          <li className="sidebar__item flex items-center text-gray-600 hover:text-purple-600">
-            <FaClock className="sidebar__icon mr-3" />
-            <Link to="/parent/exams" className="sidebar__link">
-              Exam Schedule
-            </Link>
-          </li>
-          <li className="sidebar__item flex items-center text-gray-600 hover:text-purple-600">
-            <FaClock className="sidebar__icon mr-3" />
-            <Link to="/parent/performance" className="sidebar__link">
-              Performance
-            </Link>
-          </li>
-          <li className="sidebar__item flex items-center text-gray-600 hover:text-purple-600">
-            <FaClock className="sidebar__icon mr-3" />
-            <Link to="/parent/paymentstatus" className="sidebar__link">
-              Payment Status
-            </Link>
-          </li>
-          <li className="sidebar__item flex items-center text-gray-600 hover:text-purple-600">
-            <FaClock className="sidebar__icon mr-3" />
-            <Link to="/parent/about" className="sidebar__link">
-              About Us
-            </Link>
-          </li>
-
-         
+        <ul className="sidebar__list space-y-2 p-4">
+          {navItems.map(({ to, label, icon: Icon, end }) => (
+            <li key={to} className="sidebar__item">
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `flex items-center p-3 rounded-lg transition-colors ${
+                    isActive
+                      ? "bg-blue-500 text-white font-semibold shadow-sm"
+                      : "text-gray-600 hover:text-blue-500 hover:bg-blue-100"
+                  }`
+                }
+              >
+                <Icon className="mr-3" />
+                <span>{label}</span>
+              </NavLink>
+            </li>
+          ))}
         </ul>
       </nav>
     </aside>

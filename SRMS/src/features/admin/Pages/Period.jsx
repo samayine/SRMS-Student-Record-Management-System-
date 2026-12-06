@@ -78,6 +78,9 @@ const Period = () => {
 
   // Handle adding or editing the schedule
   const handleEditSchedule = (day, timeSlotIndex) => {
+    if (!selectedGrade || !selectedSection) {
+      return;
+    }
     setEditingDay(day);
     setEditingTimeSlot(timeSlotIndex);
     setNewSubject(schedule[day][timeSlotIndex] || "");
@@ -110,8 +113,14 @@ const Period = () => {
   };
 
   return (
-    <div className="text-xl font-bold">
-      <h2 className="text-xl mb-4">Manage Students&apos; Schedule</h2>
+    <div className="p-6 bg-white rounded-lg shadow">
+      <h2 className="text-xl font-bold mb-4">Manage Students&apos; Schedule</h2>
+
+      {(!selectedGrade || !selectedSection) && (
+        <p className="mb-4 text-sm text-gray-600">
+          Select both a grade and section below before clicking a period cell to edit.
+        </p>
+      )}
 
       {/* Grade and Section Selection */}
       <div className="mb-4">

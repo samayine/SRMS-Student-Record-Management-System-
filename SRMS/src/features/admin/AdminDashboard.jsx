@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Header from "./Components/Header";
 import Sidebar from "./Components/Sidebar";
@@ -12,43 +12,50 @@ import Period from "./Pages/Period";
 import "./Styles/input.css";
 
 const AdminDashboard = () => {
-  const [, setTeachers] = useState([]);
+  const [teachers, setTeachers] = useState([]);
   const [students, setStudents] = useState([]);
 
-  const [, setView] = useState("dashboard");
-
-  const showDashboard = () => setView("dashboard");
-  const showTeachers = () => setView("manageTeachers");
-  const showStudents = () => setView("manageStudents");
-  const showPaymentStatus = () => setView("paymentStatus");
-  const showExamSchedule = () => setView("examSchedule");
-
   return (
-    <div className="app">
-      <Header />
-      <Sidebar
-        showDashboard={showDashboard}
-        showTeachers={showTeachers}
-        showStudents={showStudents}
-        showPaymentStatus={showPaymentStatus}
-        showExamSchedule={showExamSchedule}
-      />
-      <main className="p-4 ml-64">
-        <Routes>
-          <Route path="/" element={<Dashboard students={students} />} />
-          <Route
-            path="/managestudents"
-            element={<ManageStudents setStudents={setStudents} />}
-          />
-          <Route
-            path="/manageteachers"
-            element={<ManageTeachers setTeachers={setTeachers} />}
-          />
-          <Route path="/paymentstatus" element={<PaymentStatus />} />
-          <Route path="/examschedule" element={<ExamSchedule />} />
-          <Route path="/period" element={<Period />} />
-        </Routes>
-      </main>
+    <div className="min-h-screen bg-gray-100">
+      <Sidebar />
+      <div className="md:ml-64 ml-48 flex flex-col min-h-screen">
+        <Header />
+        <main className="p-6 flex-1">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Dashboard
+                  studentCount={students.length}
+                  teacherCount={teachers.length}
+                />
+              }
+            />
+            <Route
+              path="/managestudents"
+              element={
+                <ManageStudents
+                  students={students}
+                  setStudents={setStudents}
+                />
+              }
+            />
+            <Route
+              path="/manageteachers"
+              element={
+                <ManageTeachers
+                  teachers={teachers}
+                  setTeachers={setTeachers}
+                />
+              }
+            />
+            <Route path="/paymentstatus" element={<PaymentStatus />} />
+            <Route path="/examschedule" element={<ExamSchedule />} />
+            <Route path="/period" element={<Period />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </main>
+      </div>
     </div>
   );
 };

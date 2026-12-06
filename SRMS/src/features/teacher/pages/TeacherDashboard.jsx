@@ -5,7 +5,8 @@ import teacher from '../../../assets/teacher.png';
 const TeacherDashboard = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
-  const [profilePicture, setProfilePicture] = useState('https://via.placeholder.com/40');
+  const [profilePicture, setProfilePicture] = useState(teacher);
+  const [statusMessage, setStatusMessage] = useState('');
 
   const courses = {
     courseone: "Physics",
@@ -29,9 +30,8 @@ const TeacherDashboard = () => {
 
   const handlePasswordChange = (e) => {
     e.preventDefault();
-    // Here you would handle password change logic (e.g., API call)
-    console.log('New Password:', newPassword);
     setNewPassword('');
+    setStatusMessage('Profile preferences updated.');
     toggleModal();
   };
 
@@ -52,15 +52,26 @@ const TeacherDashboard = () => {
           </div>
           <div className="flex items-center space-x-4">
             <span>Mr. Jackson</span>
-            <div className="rounded-full bg-gray-200 p-2 cursor-pointer" onClick={toggleModal}>
+            <button
+              type="button"
+              onClick={toggleModal}
+              aria-label="Open profile settings"
+              className="rounded-full bg-gray-200 p-1 cursor-pointer"
+            >
               <img
                 src={profilePicture}
-                alt="User"
-                className="rounded-full"
+                alt="Teacher profile"
+                className="rounded-full w-10 h-10 object-cover"
               />
-            </div>
+            </button>
           </div>
         </header>
+
+        {statusMessage && (
+          <div className="mb-4 rounded bg-teal-50 border border-teal-200 px-4 py-2 text-sm text-teal-800">
+            {statusMessage}
+          </div>
+        )}
 
         {/* Welcome Section */}
         <section className="bg-teal-600 rounded-lg p-6 text-white mb-6 flex items-center justify-between">

@@ -15,80 +15,69 @@ function ParentDashboard() {
   const userName = "Abebe";
 
   return (
-    
-      <div className="flex h-screen">
-        <Sidebar />
-        <div className="flex-grow">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <PageLayout userName={userName} pageTitle="Dashboard">
-                  <Dashboard />
-                </PageLayout>
-              }
-            />
-            <Route
-              path="/grade"
-              element={
-                <PageLayout userName={userName} pageTitle="Grade Result">
-                  <GradeResult />
-                </PageLayout>
-              }
-            />
-            {/* <Route
-              path="/report"
-              element={
-                <PageLayout userName={userName} pageTitle="Report">
-                  <Report />
-                </PageLayout>
-              }
-            /> */}
-
-            <Route
-              path="/exams"
-              element={
-                <PageLayout userName={userName} pageTitle="Exams Schedule">
-                  <Exams />
-                </PageLayout>
-              }
-            />
-            <Route
-              path="/performance"
-              element={
-                <PageLayout userName={userName} pageTitle="Performance">
-                  <Performance />
-                </PageLayout>
-              }
-            />
-            <Route
-              path="/about"
-              element={
-                <PageLayout userName={userName} pageTitle="About">
-                  <About />
-                </PageLayout>
-              }
-            />
-             <Route
-              path="/paymentstatus"
-              element={
-                <PageLayout userName={userName} pageTitle="paymentstatus">
-                  <PaymentStatus />
-                </PageLayout>
-              }
-            />
-            <Route
-              path="*"
-              element={
-                <PageLayout userName={userName} pageTitle="Page Not Found">
-                  <NoPage />
-                </PageLayout>
-              }
-            />
-          </Routes>
-        </div>
+    <div className="flex min-h-screen bg-gray-100">
+      <Sidebar />
+      <div className="flex-1 ml-64 overflow-y-auto">
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <PageLayout userName={userName} pageTitle="Dashboard">
+                <Dashboard />
+              </PageLayout>
+            }
+          />
+          <Route
+            path="/grade"
+            element={
+              <PageLayout userName={userName} pageTitle="Grade Result">
+                <GradeResult />
+              </PageLayout>
+            }
+          />
+          <Route
+            path="/exams"
+            element={
+              <PageLayout userName={userName} pageTitle="Exams Schedule">
+                <Exams />
+              </PageLayout>
+            }
+          />
+          <Route
+            path="/performance"
+            element={
+              <PageLayout userName={userName} pageTitle="Performance">
+                <Performance />
+              </PageLayout>
+            }
+          />
+          <Route
+            path="/about"
+            element={
+              <PageLayout userName={userName} pageTitle="About">
+                <About />
+              </PageLayout>
+            }
+          />
+          <Route
+            path="/paymentstatus"
+            element={
+              <PageLayout userName={userName} pageTitle="Payment Status">
+                <PaymentStatus />
+              </PageLayout>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <PageLayout userName={userName} pageTitle="Page Not Found">
+                <NoPage />
+              </PageLayout>
+            }
+          />
+        </Routes>
       </div>
-    
+    </div>
   );
 }
 

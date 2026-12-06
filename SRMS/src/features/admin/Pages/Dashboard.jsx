@@ -1,58 +1,78 @@
-const Dashboard = () => {
+import PropTypes from "prop-types";
+import { Link } from "react-router-dom";
+
+const Dashboard = ({ studentCount, teacherCount }) => {
   return (
-    <div className="p-6 bg-gray-100 rounded-lg shadow-lg">
-      <h1 className="text-2xl font-bold mb-4">Welcome, Admin!</h1>
-      <p className="mb-4">
-        Here’s a quick overview of the school management system. You can manage
-        Students and Teachers, view payment statuses, and update exam schedules.
+    <div className="p-6 bg-white rounded-lg shadow">
+      <h1 className="text-2xl font-bold mb-2">Welcome, Admin</h1>
+      <p className="mb-6 text-gray-600">
+        Overview of the school management system. Manage students and teachers,
+        track payment statuses, and maintain exam and class schedules.
       </p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-lg shadow">
-          <h2 className="font-bold">Total Students</h2>
-          <p className="text-xl">200</p>
+        <div className="bg-blue-50 border border-blue-100 p-4 rounded-lg">
+          <h2 className="font-semibold text-gray-700">Enrolled Students</h2>
+          <p className="text-2xl font-bold text-custom-blue mt-1">
+            {studentCount}
+          </p>
         </div>
-        <div className="bg-white p-4 rounded-lg shadow">
-          <h2 className="font-bold">Total Payments</h2>
-          <p className="text-xl">$15,000</p>
+        <div className="bg-blue-50 border border-blue-100 p-4 rounded-lg">
+          <h2 className="font-semibold text-gray-700">Active Teachers</h2>
+          <p className="text-2xl font-bold text-custom-blue mt-1">
+            {teacherCount}
+          </p>
         </div>
-        <div className="bg-white p-4 rounded-lg shadow">
-          <h2 className="font-bold">Upcoming Exams</h2>
-          <p className="text-xl">5</p>
+        <div className="bg-blue-50 border border-blue-100 p-4 rounded-lg">
+          <h2 className="font-semibold text-gray-700">Academic Term</h2>
+          <p className="text-2xl font-bold text-custom-blue mt-1">
+            Semester 1
+          </p>
         </div>
       </div>
       <div className="mt-6">
-        <h2 className="font-bold">Quick Actions</h2>
-        <ul className="list-disc ml-5">
+        <h2 className="font-bold mb-2">Quick Actions</h2>
+        <ul className="list-disc ml-5 space-y-1">
           <li>
-            <a
-              href="/manage-students"
-              className="text-blue-500 hover:underline"
+            <Link
+              to="/admin/managestudents"
+              className="text-blue-600 hover:underline"
             >
               Manage Students
-            </a>
+            </Link>
           </li>
           <li>
-            <a
-              href="/manage-teachers"
-              className="text-blue-500 hover:underline"
+            <Link
+              to="/admin/manageteachers"
+              className="text-blue-600 hover:underline"
             >
               Manage Teachers
-            </a>
+            </Link>
           </li>
           <li>
-            <a href="/payment-status" className="text-blue-500 hover:underline">
+            <Link
+              to="/admin/paymentstatus"
+              className="text-blue-600 hover:underline"
+            >
               View Payment Status
-            </a>
+            </Link>
           </li>
           <li>
-            <a href="/exam-schedule" className="text-blue-500 hover:underline">
+            <Link
+              to="/admin/examschedule"
+              className="text-blue-600 hover:underline"
+            >
               Update Exam Schedule
-            </a>
+            </Link>
           </li>
         </ul>
       </div>
     </div>
   );
+};
+
+Dashboard.propTypes = {
+  studentCount: PropTypes.number.isRequired,
+  teacherCount: PropTypes.number.isRequired,
 };
 
 export default Dashboard;

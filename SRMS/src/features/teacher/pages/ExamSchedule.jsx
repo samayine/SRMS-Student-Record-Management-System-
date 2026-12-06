@@ -14,19 +14,29 @@ const ExamSchedule = () => {
   };
 
   const [selectedClass, setSelectedClass] = useState('Class 1');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredExams = allExams[selectedClass].filter((exam) => {
+    const query = searchQuery.trim().toLowerCase();
+    return (
+      !query ||
+      exam.subject.toLowerCase().includes(query) ||
+      exam.location.toLowerCase().includes(query) ||
+      exam.examiner.toLowerCase().includes(query)
+    );
+  });
 
   return (
     <>
-      <div className="flex h-screen">
-        {/* <SideBar/> */}
-        {/* Main Content */}
+      <div className="flex min-h-screen">
         <div className="flex-1 bg-gray-100 p-6">
-          {/* Header */}
           <header className="flex items-center justify-between mb-6">
             <h1 className="text-2xl font-bold">Exam Schedule</h1>
             <input
               type="text"
-              placeholder="Search Exam..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search exam, room, or examiner..."
               className="border border-gray-300 rounded-lg p-2 w-1/3"
             />
             <div className="flex items-center space-x-4">
@@ -41,7 +51,6 @@ const ExamSchedule = () => {
             </div>
           </header>
 
-          {/* Select Class */}
           <div className="flex items-center mb-6">
             <label htmlFor="classSelect" className="mr-4 font-bold">Select Class:</label>
             <select
@@ -56,8 +65,7 @@ const ExamSchedule = () => {
             </select>
           </div>
 
-          {/* Exam Table */}
-          <div className="bg-white shadow-md rounded-lg p-4">
+          <div className="bg-white shadow-md rounded-lg p-4 overflow-x-auto">
             <table className="min-w-full text-left">
               <thead>
                 <tr className="border-b">
@@ -66,20 +74,28 @@ const ExamSchedule = () => {
                   <th className="p-3 text-gray-700">Date</th>
                   <th className="p-3 text-gray-700">Time</th>
                   <th className="p-3 text-gray-700">Location</th>
-                  <th className="p-3 text-gray-700">Examiner</th> {/* New column */}
+                  <th className="p-3 text-gray-700">Examiner</th>
                 </tr>
               </thead>
               <tbody>
-                {allExams[selectedClass].map((exam, index) => (
-                  <tr key={index} className="border-b">
-                    <td className="p-3">{index + 1}</td>
-                    <td className="p-3">{exam.subject}</td>
-                    <td className="p-3">{exam.date}</td>
-                    <td className="p-3">{exam.time}</td>
-                    <td className="p-3">{exam.location}</td>
-                    <td className="p-3">{exam.examiner}</td> {/* Display examiner */}
+                {filteredExams.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="p-4 text-center text-gray-500">
+                      No exams match your search filter.
+                    </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredExams.map((exam, index) => (
+                    <tr key={`${exam.subject}-${exam.date}`} className="border-b">
+                      <td className="p-3">{index + 1}</td>
+                      <td className="p-3">{exam.subject}</td>
+                      <td className="p-3">{exam.date}</td>
+                      <td className="p-3">{exam.time}</td>
+                      <td className="p-3">{exam.location}</td>
+                      <td className="p-3">{exam.examiner}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

@@ -5,7 +5,7 @@ const PageLayout = ({ userName, pageTitle, children }) => {
   return (
     <div>
       <Header userName={userName} pageTitle={pageTitle} />
-      <div className="pt-16 p-6">{children}</div>
+      <main className="pt-20 p-6">{children}</main>
     </div>
   );
 };

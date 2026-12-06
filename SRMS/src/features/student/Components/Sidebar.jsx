@@ -19,10 +19,11 @@ const Sidebar = () => {
             <FaHome className="sidebar__icon mr-3" />
             <NavLink
               to="/student"
+              end
               className={({ isActive }) =>
                 `sidebar__NavLink flex-1 p-2 rounded-lg ${
                   isActive
-                    ? "text-gray  font-semibold "
+                    ? "text-white bg-blue-500 font-semibold shadow-lg"
                     : "text-gray-600 hover:text-blue-500 hover:bg-blue-100"
                 }`
               }

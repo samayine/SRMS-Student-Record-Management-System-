@@ -7,34 +7,29 @@ import studentIcon from "../../../assets/Vector.png";
 
 const Header = ({ userName, pageTitle }) => {
   return (
-    <header className="w-full  bg-white  p-4 fixed top-0 left-0 flex items-center justify-between z-10">
-      <div className="sidebar__header p-6 flex flex-col items-center">
-        <div className="sidebar__logo flex items-center">
-          <img
-            src={SchoolLogo}
-            alt="Logo"
-            className="sidebar__logo-image w-10 h-10 object-cover"
-          />
-          <h1 className="sidebar__title text-custom-blue font-bold ml-3">SRMS</h1>
-        </div>
+    <header className="w-full h-16 bg-white px-6 fixed top-0 left-0 flex items-center justify-between border-b shadow-sm z-20">
+      <div className="flex items-center">
+        <img
+          src={SchoolLogo}
+          alt="SRMS Logo"
+          className="w-9 h-9 object-cover"
+        />
+        <h1 className="text-custom-blue text-xl font-bold ml-3">SRMS</h1>
       </div>
-      {/* Page Title */}
-      <h2 className="text-xl font-semibold">{pageTitle}</h2>
+      <h2 className="text-lg font-semibold text-gray-800">{pageTitle}</h2>
 
-      {/* Search Input */}
-      <div className="relative w-1/3">
+      <div className="relative w-1/3 hidden sm:block">
         <input
           type="text"
           placeholder="Search"
-          className="border border-gray-300 rounded-lg p-2 w-full pl-10 focus:outline-none"
+          className="border border-gray-300 rounded-lg py-1.5 px-3 w-full pl-9 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <FaSearch className="absolute top-1/2 left-3 transform -translate-y-1/2 text-gray-500" />
       </div>
 
-      {/* User Profile */}
-      <div className="flex items-center space-x-4">
-        <img src={studentIcon} alt="User" className="rounded-full w-10 h-10" />
-        <span className="text-gray-600">{userName}</span>
+      <div className="flex items-center space-x-3">
+        <img src={studentIcon} alt="User" className="rounded-full w-9 h-9" />
+        <span className="text-gray-700 font-medium">{userName}</span>
       </div>
     </header>
   );

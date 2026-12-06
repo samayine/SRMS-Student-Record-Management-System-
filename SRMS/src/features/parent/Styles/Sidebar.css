@@ -1,6 +1,7 @@
 .sidebar {
   position: fixed;
-  top: 60px;
-  height: calc(100% - 60px);
+  top: 64px;
+  left: 0;
+  height: calc(100% - 64px);
   overflow-y: auto;
 }

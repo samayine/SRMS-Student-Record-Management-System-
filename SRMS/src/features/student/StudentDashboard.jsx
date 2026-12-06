@@ -13,9 +13,9 @@ function StudentDashboard() {
   const userName = "Abebe";
 
   return (
-    <div className="flex h-screen">
+    <div className="flex min-h-screen bg-gray-100">
       <Sidebar />
-      <div className="flex-grow overflow-y-auto">
+      <div className="flex-1 ml-64 overflow-y-auto">
         <Routes>
           <Route
             path="/"

@@ -133,7 +133,7 @@ function SignUpPage() {
                     <div className="text-center mt-2">
                         <p className="text-sm">
                             Already have an account?
-                            <Link to="/login" className="text-blue-500 hover:underline"> Log In</Link>
+                            <Link to="/" className="text-blue-500 hover:underline"> Log In</Link>
                         </p>
                     </div>
                 </div>

@@ -26,11 +26,12 @@ const Sidebar = () => {
           <li>
             <NavLink
               to="/admin"
+              end
               className={({ isActive }) =>
                 `flex items-center py-2 px-4 transition-colors rounded ${
                   isActive
-                    ? " text-black"
-                    : "hover:bg-blue-100 hover:text-blue-500"
+                    ? "bg-blue-600 text-white font-semibold"
+                    : "hover:bg-blue-100 hover:text-blue-600"
                 }`
               }
             >
@@ -44,8 +45,8 @@ const Sidebar = () => {
               className={({ isActive }) =>
                 `flex items-center py-2 px-4 transition-colors rounded ${
                   isActive
-                    ? "bg-blue-500 text-black"
-                    : "hover:bg-blue-100 hover:text-blue-500"
+                    ? "bg-blue-600 text-white font-semibold"
+                    : "hover:bg-blue-100 hover:text-blue-600"
                 }`
               }
             >
@@ -59,8 +60,8 @@ const Sidebar = () => {
               className={({ isActive }) =>
                 `flex items-center py-2 px-4 transition-colors rounded ${
                   isActive
-                    ? "bg-blue-500 text-black"
-                    : "hover:bg-blue-100 hover:text-blue-500"
+                    ? "bg-blue-600 text-white font-semibold"
+                    : "hover:bg-blue-100 hover:text-blue-600"
                 }`
               }
             >
@@ -74,8 +75,8 @@ const Sidebar = () => {
               className={({ isActive }) =>
                 `flex items-center py-2 px-4 transition-colors rounded ${
                   isActive
-                    ? "bg-blue-500 text-black"
-                    : "hover:bg-blue-100 hover:text-blue-500"
+                    ? "bg-blue-600 text-white font-semibold"
+                    : "hover:bg-blue-100 hover:text-blue-600"
                 }`
               }
             >
@@ -89,8 +90,8 @@ const Sidebar = () => {
               className={({ isActive }) =>
                 `flex items-center py-2 px-4 transition-colors rounded ${
                   isActive
-                    ? "bg-blue-500 text-black"
-                    : "hover:bg-blue-100 hover:text-blue-500"
+                    ? "bg-blue-600 text-white font-semibold"
+                    : "hover:bg-blue-100 hover:text-blue-600"
                 }`
               }
             >
@@ -104,8 +105,8 @@ const Sidebar = () => {
               className={({ isActive }) =>
                 `flex items-center py-2 px-4 transition-colors rounded ${
                   isActive
-                    ? "bg-blue-500 text-black"
-                    : "hover:bg-blue-100 hover:text-blue-500"
+                    ? "bg-blue-600 text-white font-semibold"
+                    : "hover:bg-blue-100 hover:text-blue-600"
                 }`
               }
             >
