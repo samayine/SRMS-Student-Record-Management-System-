@@ -1,218 +1,83 @@
-# React + Vite
 # Student Record Management System (SRMS)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-A full-stack web application for managing student records, grades, academic schedules, and administrative tasks in an educational institution. The system provides role-based access control for administrators, teachers, students, and parents.
+A role-based React web application for managing student records, grades, academic schedules, exam timetables, and fee statuses across four user portals: **Admin**, **Teacher**, **Student**, and **Parent**.
 
-Currently, two official plugins are available:
-## Project Overview
+> **Current Status:** Interactive frontend prototype (React + Vite + Tailwind CSS) using local state and sample data. Authentication, persistent storage, and REST API integration are scheduled for upcoming milestones.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-SRMS is a full-stack web application that streamlines school operations by centralizing student information management, grade tracking, payment monitoring, and exam scheduling. Built with React frontend and Laravel backend, the application addresses the need for a unified platform where different stakeholders can access and manage academic data according to their roles and permissions. The system features a RESTful API architecture, secure authentication, and database-driven data persistence.
+## Key Features by Role
 
-## Key Features
-
-### Authentication & Authorization
-- Role-based login system supporting four user types: Admin, Teacher, Student, and Parent
-- Signup functionality for parents
-- Protected routes based on user roles
-
-### Admin Dashboard
-- **Student Management**: Add, edit, and delete student records
-- **Teacher Management**: Manage teacher accounts and information
-- **Payment Status**: View and monitor student payment records
-- **Exam Schedule**: Create and manage examination schedules
-- **Period Management**: Configure academic periods
-- **Dashboard Overview**: View key metrics (total students, payments, upcoming exams)
-
-### Teacher Dashboard
-- **Grade Input**: Enter and manage student grades (test scores, assignments, final exams)
-- **Exam Schedule**: View and manage examination schedules
-- **Performance Tracking**: Monitor student performance metrics
-- **Schedule Management**: View teaching schedule
-
-### Student Dashboard
-- **Grade Results**: View academic grades and results by semester
-- **Exam Schedule**: Access upcoming examination schedules
-- **Performance Analysis**: Track academic performance over time
-- **Academic Period**: View current academic period information
-
-### Parent Dashboard
-- **Student Grades**: View child's academic performance and grades
-- **Payment Status**: Check tuition and fee payment status
-- **Exam Schedule**: Monitor child's examination schedule
-- **Performance Tracking**: View detailed performance analytics
+- **Authentication Preview (`/`, `/signup`)**: Role selector login screen with client-side validation and a Parent registration form.
+- **Admin Portal (`/admin/*`)**: Dashboard overview with live student/teacher counts, Student & Teacher CRUD tables, Payment Status management with search/status filtering, Exam Schedule management by grade, and interactive Period Schedule editing.
+- **Teacher Portal (`/teacher/dashboard/*`)**: Profile overview, Grade Input table with per-component score limits (`Test 1: 20`, `Assignment: 10`, `Test 2: 20`, `Final: 50`) and class/section/search filtering, Exam Schedule search, Weekly Teaching Schedule editor, and Performance feedback form.
+- **Student Portal (`/student/*`)**: Overview cards, Semester Grade Results with calculated average and rank, Weekly Class Period timetable, Exam Schedule, and Performance summary.
+- **Parent Portal (`/parent/*`)**: Overview of linked child details, Semester Grade Results, Tuition Payment Status, Exam Schedule, and Weekly Performance report.
 
 ## Tech Stack
 
-### Frontend
-- **React** 18.3.1 - UI library
-- **React Router DOM** 6.26.2 - Client-side routing
-- **Vite** 5.4.8 - Build tool and development server
-- **Tailwind CSS** 3.4.11 - Utility-first CSS framework
-- **Framer Motion** 11.9.0 - Animation library
-- **React Icons** 5.3.0 - Icon library
-
-### Backend
-- **Laravel** - PHP framework for RESTful API and server-side logic
-- **Database** - MySQL/PostgreSQL for data persistence
-- **Authentication** - Laravel's built-in authentication system
-
-### Development Tools
-- **ESLint** - Code linting and quality assurance
-- **PostCSS** - CSS processing
-- **Autoprefixer** - CSS vendor prefixing
-
-### Deployment
-- **Netlify** - Frontend hosting and deployment platform
-- **Backend Hosting** - Laravel backend deployment (VPS/Cloud platform)
+- **React** 18.3.1 & **React Router DOM** 6.26.2
+- **Vite** 5.4.8
+- **Tailwind CSS** 3.4.11 & **PostCSS** / **Autoprefixer**
+- **Framer Motion** 11.9.0
+- **React Icons** 5.3.0
+- **ESLint** 9.9.0 (React, React Hooks, React Refresh plugins)
+- **Netlify** SPA routing configuration (`SRMS/netlify.toml` & `SRMS/public/_redirects`)
 
 ## Project Structure
 
-```
+```text
 SRMS/
+├── public/
+│   ├── _redirects
+│   └── logo.png
 ├── src/
+│   ├── assets/
 │   ├── features/
-│   │   ├── admin/          # Admin dashboard and components
-│   │   │   ├── Components/ # Reusable admin components
-│   │   │   ├── Pages/      # Admin page components
-│   │   │   └── Styles/     # Admin-specific styles
-│   │   ├── teacher/        # Teacher dashboard and components
-│   │   ├── student/        # Student dashboard and components
-│   │   ├── parent/         # Parent dashboard and components
-│   │   └── Login/          # Authentication components
-│   ├── assets/             # Images and static assets
-│   ├── App.jsx             # Main application component with routing
-│   └── index.jsx           # Application entry point
-├── public/                 # Public assets
-├── vite.config.js          # Vite configuration
-├── tailwind.config.js      # Tailwind CSS configuration
-└── netlify.toml            # Netlify deployment configuration
+│   │   ├── Login/        # Login & Parent signup pages
+│   │   ├── admin/        # Admin dashboard, forms & CRUD pages
+│   │   ├── teacher/      # Teacher dashboard, grade entry & schedules
+│   │   ├── student/      # Student portal pages & components
+│   │   └── parent/       # Parent portal pages & components
+│   ├── App.jsx
+│   └── index.jsx
+├── index.html
+├── netlify.toml
+├── package.json
+├── tailwind.config.js
+└── vite.config.js
 ```
 
-The project follows a feature-based architecture, organizing code by user roles and functionalities.
-
-## Setup & Installation
+## Getting Started
 
 ### Prerequisites
-- Node.js (v16 or higher recommended)
-- npm or yarn package manager
-- PHP 8.0 or higher
-- Composer (PHP dependency manager)
-- MySQL/PostgreSQL database
-- Laravel backend API running (see backend repository for setup)
 
-### Installation Steps
+- Node.js 18+ (verified with Node v20) and npm
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd SRMS
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-4. **Access the application**
-   - The application will automatically open in your default browser
-   - Default URL: `http://localhost:3000`
-
-### Build for Production
+### Run Locally
 
 ```bash
-npm run build
+cd SRMS
+npm ci
+npm run dev
 ```
 
-The production build will be generated in the `dist` directory.
+The dev server starts at `http://localhost:3000`.
 
-### Preview Production Build
+### Scripts
 
 ```bash
-npm run preview
+npm run lint      # Run ESLint across the project
+npm run build     # Build production bundle into SRMS/dist
+npm run preview   # Preview the production build locally
 ```
 
-### Linting
+## Roadmap
 
-```bash
-npm run lint
-```
-
-## Usage
-
-### Running the Application
-
-1. Start the development server using `npm run dev`
-2. Navigate to `http://localhost:3000` in your browser
-3. Select your role (Admin, Teacher, Student, or Parent) from the login page
-4. Enter your credentials to access the respective dashboard
-
-### Accessing Different Dashboards
-
-- **Admin Dashboard**: `/admin/*`
-- **Teacher Dashboard**: `/teacher/dashboard/*`
-- **Student Dashboard**: `/student/*`
-- **Parent Dashboard**: `/parent/*`
-- **Login Page**: `/`
-- **Signup Page**: `/signup` (Parent only)
-
-## What This Project Demonstrates
-
-### Engineering Skills
-
-- **Full-Stack Development**: React frontend integrated with Laravel backend API
-- **Modern React Development**: Functional components, hooks, and React Router for SPA navigation
-- **Backend API Integration**: RESTful API consumption and data management
-- **Database Design**: Data modeling and persistence with relational database
-- **Authentication & Authorization**: Secure user authentication and role-based access control
-- **Component Architecture**: Reusable, modular component design with feature-based organization
-- **State Management**: Frontend state management with React hooks and API data synchronization
-- **Responsive Design**: Mobile-first approach with Tailwind CSS utility classes
-- **User Experience**: Role-based UI/UX design with appropriate interfaces for each user type
-- **Build Tooling**: Vite for fast development and optimized production builds
-- **Code Quality**: ESLint configuration for maintaining code standards
-- **Deployment**: Frontend and backend deployment configuration
-
-### Technical Practices
-
-- RESTful API architecture and integration
-- Protected route implementation with authentication
-- API-based data fetching and state management
-- Form handling and validation (frontend and backend)
-- Database-driven application architecture
-- Dynamic data rendering from API responses
-- CSS-in-JS approach with Tailwind CSS
-- Performance optimization through code splitting (route-based)
-- Separation of concerns (frontend/backend architecture)
-
-## Project Status
-
-**Status**: Production-ready full-stack application
-
-The application is a fully functional student record management system with integrated Laravel backend. It features:
-
-- Complete backend API with Laravel framework
-- Database-driven data persistence
-- Secure authentication and authorization system
-- Role-based access control for all user types
-- RESTful API architecture
-
-Future enhancements may include:
-
-- Real-time data synchronization
-- Enhanced error handling and validation
-- Comprehensive testing suite implementation
-- Advanced analytics and reporting features
-
----
+1. **Milestone 1 (Complete):** Repo hygiene, case-sensitive Linux build fixes, ESLint cleanup, routing/layout repairs, and CRUD/schedule bug fixes.
+2. **Milestone 2:** Shared dashboard shell, Student/Parent component deduplication, and full mobile drawer navigation.
+3. **Milestone 3:** Backend REST API integration, real authentication & role-based route guards, and cross-role data persistence.
+4. **Milestone 4:** Analytics charts, printable/PDF report cards, CSV import/export, and 1-click demo role access.
+5. **Milestone 5:** Unit/component tests (Vitest + Testing Library), E2E smoke tests (Playwright), and GitHub Actions CI.
 
 ## License
 
-This project is available for educational and portfolio purposes.
+Available for educational and portfolio use.
