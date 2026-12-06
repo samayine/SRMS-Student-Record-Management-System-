@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import teacherAvatar from '../../../assets/teacher.png';
 
 const PerformancePage = () => {
   const [studentId, setStudentId] = useState('');
@@ -29,13 +30,11 @@ const PerformancePage = () => {
           <h1 className="text-2xl font-bold">Performance Page</h1>
           <div className="flex items-center space-x-4">
             <span>Mr. Jackson</span>
-            <div className="rounded-full bg-gray-200 p-2">
-              <img
-                src="https://via.placeholder.com/40"
-                alt="User"
-                className="rounded-full"
-              />
-            </div>
+            <img
+              src={teacherAvatar}
+              alt="Teacher avatar"
+              className="rounded-full w-10 h-10 object-cover border border-gray-200"
+            />
           </div>
         </header>
 

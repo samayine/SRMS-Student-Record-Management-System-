@@ -12,10 +12,10 @@ const StudentInfoCard = ({ studentName, student_id, class_grade }) => {
       {/* Student Info Card */}
       <motion.div
         className="bg-white shadow-md rounded-lg p-6 w-full h-full"
-        initial="hidden" // Initial state
-        animate="visible" // Animation state
-        variants={cardVariants} // Variants for animation
-        transition={{ duration: 0.6, delay: 0.6 }} // Duration of the animation
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        transition={{ duration: 0.25 }}
       >
         <h3 className="text-lg font-semibold mb-4">{studentName}</h3>
         <p className="text-gray-600">ID: {student_id}</p>
@@ -24,10 +24,10 @@ const StudentInfoCard = ({ studentName, student_id, class_grade }) => {
       {/* Class Grade Card */}
       <motion.div
         className="bg-white shadow-md rounded-lg p-6 w-full h-full"
-        initial="hidden" // Initial state
-        animate="visible" // Animation state
-        variants={cardVariants} // Variants for animation
-        transition={{ duration: 0.6, delay: 0.1 }} // Duration with slight delay
+        initial="hidden"
+        animate="visible"
+        variants={cardVariants}
+        transition={{ duration: 0.25, delay: 0.05 }}
       >
         <h3 className="text-lg font-semibold">Class:</h3>
         <p className="text-gray-700 text-lg font-semibold">{class_grade}</p>

@@ -1,11 +1,9 @@
-// Footer.js
-
 function Footer() {
   return (
-    <footer className="bg-gray-800 text-white py-4 mt-6">
-      <div className="container mx-auto flex justify-between items-center">
+    <footer className="bg-gray-800 text-white py-4 px-6 mt-6 rounded-lg">
+      <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
         <div>
-          <p className="text-sm">© 2024 School Name. All rights reserved.</p>
+          <p className="text-sm">&copy; 2026 SRMS Academy. All rights reserved.</p>
         </div>
         <div className="flex space-x-4">
           <a

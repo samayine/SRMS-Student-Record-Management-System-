@@ -30,8 +30,8 @@ const AboutUs = () => {
         <p>
           We would love to hear from you! If you have any questions or need further information, feel free to contact us at:
         </p>
-        <p className="font-semibold">Email: contact@schoolname.com</p>
-        <p className="font-semibold">Phone: (123) 456-7890</p>
+        <p className="font-semibold">Email: admissions@srms-academy.edu</p>
+        <p className="font-semibold">Phone: +251 11 555 0140</p>
       </div>
     </div>
   );

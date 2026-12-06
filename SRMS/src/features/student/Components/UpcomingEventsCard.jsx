@@ -31,25 +31,22 @@ const UpcomingEventsCard = ({ events }) => {
     <div className="bg-white shadow-md rounded-lg p-6">
       <h2 className="text-xl font-semibold mb-4">Upcoming Events</h2>
       <motion.div
-        className="flex space-x-4"
+        className="grid grid-cols-1 md:grid-cols-2 gap-4"
         initial="hidden"
         animate="visible"
-        exit="hidden"
         variants={itemVariants}
-        transition={{ duration: 0.8, delay: 1.0 }}
+        transition={{ duration: 0.25 }}
       >
-        {currentEvents.map((event, index) => (
-          <motion.div
-            key={index}
-            variants={itemVariants}
-            className="min-w-[250px] p-4 bg-gray-100 rounded-lg flex-shrink-0" // Style for each event card
-            transition={{ duration: 1.5, delay: index * 0.2 }} // Increased duration for better visibility
+        {currentEvents.map((event) => (
+          <div
+            key={`${event.title}-${event.date}`}
+            className="p-4 bg-gray-100 rounded-lg border border-gray-200"
           >
-            <h3 className="font-bold">{event.title}</h3>
-            <p className="text-gray-600">{event.date}</p>
-            <p className="text-gray-600">Location: {event.location}</p>
-            <p className="text-gray-800">{event.description}</p>
-          </motion.div>
+            <h3 className="font-bold text-gray-800">{event.title}</h3>
+            <p className="text-sm text-gray-600">{event.date}</p>
+            <p className="text-sm text-gray-600 mb-2">Location: {event.location}</p>
+            <p className="text-sm text-gray-800">{event.description}</p>
+          </div>
         ))}
       </motion.div>
       <div className="flex justify-between mt-4">
