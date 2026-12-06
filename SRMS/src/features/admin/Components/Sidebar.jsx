@@ -1,7 +1,5 @@
-import React from "react";
-import Logo from "../../../assets/Logo.png";
-import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import Logo from "../../../assets/Logo.png";
 import {
   FaHome,
   FaClipboardList,

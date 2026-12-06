@@ -1,7 +1,5 @@
-import React, { useState } from 'react';
-import Logo from '../../../assets/logo.png';
-import { FaHome, FaClipboard, FaCalendarAlt, FaClock, FaInfoCircle, FaSearch } from 'react-icons/fa';
-import SideBar from '../componet/sideBar';
+import { useState } from 'react';
+import { FaSearch } from 'react-icons/fa';
 
 const InputGrade = () => {
   const [students, setStudents] = useState([

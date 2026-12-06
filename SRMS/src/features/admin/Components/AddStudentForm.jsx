@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import PropTypes from "prop-types";
 
 const AddStudentForm = ({ setStudents, editIndex, students, onSaveEdit }) => {
   const [firstName, setFirstName] = useState("");
@@ -140,6 +141,23 @@ const AddStudentForm = ({ setStudents, editIndex, students, onSaveEdit }) => {
       </button>
     </form>
   );
+};
+
+AddStudentForm.propTypes = {
+  setStudents: PropTypes.func.isRequired,
+  editIndex: PropTypes.number,
+  students: PropTypes.arrayOf(
+    PropTypes.shape({
+      Student_Id: PropTypes.string,
+      firstName: PropTypes.string,
+      middleName: PropTypes.string,
+      lastName: PropTypes.string,
+      dob: PropTypes.string,
+      email: PropTypes.string,
+      studentClass: PropTypes.string,
+    })
+  ).isRequired,
+  onSaveEdit: PropTypes.func.isRequired,
 };
 
 export default AddStudentForm;

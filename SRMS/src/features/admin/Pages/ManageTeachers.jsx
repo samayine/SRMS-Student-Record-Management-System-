@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import AddTeacherForm from "../Components/AddTeacherForm";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
 

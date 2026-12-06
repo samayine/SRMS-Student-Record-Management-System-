@@ -1,7 +1,5 @@
 // src/ExamSchedule.jsx
-import React, { useState } from 'react';
-import { FaHome, FaClipboard, FaCalendarAlt, FaClock, FaInfoCircle } from 'react-icons/fa';
-import SideBar from '../componet/sideBar';
+import { useState } from 'react';
 
 const ExamSchedule = () => {
   const allExams = {

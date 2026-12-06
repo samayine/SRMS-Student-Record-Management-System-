@@ -1,6 +1,4 @@
-import {  Routes, Route } from "react-router-dom";
-
-import "./Styles/App.css";
+import { Routes, Route } from "react-router-dom";
 import Dashboard from "./Pages/Dashboard";
 import GradeResult from "./Pages/GradeResult";
 import Period from "./Pages/Period";

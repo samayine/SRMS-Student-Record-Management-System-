@@ -1,6 +1,5 @@
-import React from 'react';
-import {  Routes, Route, Navigate } from 'react-router-dom';
-import AboutUs from './pages/AboutUs';
+import { Routes, Route } from 'react-router-dom';
+import AboutUs from './pages/aboutUs';
 import PerformancePage from './pages/PerformancePage';
 import SideBar from './componet/sideBar';
 import Dashboard from './pages/TeacherDashboard';

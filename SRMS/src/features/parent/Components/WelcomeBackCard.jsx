@@ -11,7 +11,7 @@ const WelcomeBackCard = ({ studentName }) => {
       <div className="w-full h-full  text-white text-center p-10">
         <h1 className="text-2xl font-bold">WELCOME BACK! {studentName}</h1>
         <p>
-          stay informed about your child's academic progress, results, exam
+          stay informed about your child&apos;s academic progress, results, exam
           schedule, announcement and performance.
         </p>
         <img src={studentImage} alt="Student" className="w-20 h-20" />

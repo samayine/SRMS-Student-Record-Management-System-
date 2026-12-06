@@ -1,5 +1,4 @@
 import { Routes, Route } from "react-router-dom";
-import "./Styles/App.css";
 import Dashboard from "./Pages/Dashboard";
 import GradeResult from "./Pages/GradeResult";
 // import Report from "./Pages/Report";

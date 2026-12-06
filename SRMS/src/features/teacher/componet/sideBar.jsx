@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import Logo from '../../../assets/logo.png';
+import Logo from '../../../assets/Logo.png';
 import { FaHome, FaClipboard, FaCalendarAlt, FaClock, FaInfoCircle, FaChartBar } from 'react-icons/fa';
 
 function SideBar() {

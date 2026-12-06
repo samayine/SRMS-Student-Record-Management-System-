@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FaSearch } from 'react-icons/fa';
 import teacher from '../../../assets/teacher.png';
 
@@ -6,7 +6,6 @@ const TeacherDashboard = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [profilePicture, setProfilePicture] = useState('https://via.placeholder.com/40');
-  const [file, setFile] = useState(null);
 
   const courses = {
     courseone: "Physics",

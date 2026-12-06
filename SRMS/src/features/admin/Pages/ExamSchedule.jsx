@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 const ExamSchedule = () => {
   // State to hold the selected grade

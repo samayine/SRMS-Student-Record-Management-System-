@@ -1,5 +1,3 @@
-import React from "react";
-
 const Dashboard = () => {
   return (
     <div className="p-6 bg-gray-100 rounded-lg shadow-lg">

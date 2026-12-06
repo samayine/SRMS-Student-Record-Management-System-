@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import Header from "./Components/Header";
@@ -12,10 +12,10 @@ import Period from "./Pages/Period";
 import "./Styles/input.css";
 
 const AdminDashboard = () => {
-  const [teachers, setTeachers] = useState([]);
+  const [, setTeachers] = useState([]);
   const [students, setStudents] = useState([]);
 
-  const [view, setView] = useState("dashboard");
+  const [, setView] = useState("dashboard");
 
   const showDashboard = () => setView("dashboard");
   const showTeachers = () => setView("manageTeachers");

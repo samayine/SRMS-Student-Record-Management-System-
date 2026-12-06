@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import "../Styles/Sidebar.css";
 
-import { FaHome, FaClipboard, FaCalendarAlt, FaClock } from "react-icons/fa";
+import { FaHome, FaClipboard, FaClock } from "react-icons/fa";
 
 const Sidebar = () => {
   return (

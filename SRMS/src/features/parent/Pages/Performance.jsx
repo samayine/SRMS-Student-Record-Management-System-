@@ -6,10 +6,10 @@ function Performance() {
       <PageLayout userName="Abebe" pageTitle="Performance">
         <div className="bg-white p-6 shadow-md rounded-lg">
           <h1 className="text-xl font-semibold mb-4">
-            Your<strong> Child's</strong> Weekly Performance Report
+            Your<strong> Child&apos;s</strong> Weekly Performance Report
           </h1>
           <p className="mb-4">
-            This week's performance compared to last semester's progress:
+            This week&apos;s performance compared to last semester&apos;s progress:
           </p>
 
           <h3 className="text-lg font-semibold">Classroom Engagement:</h3>

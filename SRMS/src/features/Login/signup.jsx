@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import backgroundImage from '../../assets/student.png'; // Adjust the path as needed
 import { Link } from 'react-router-dom';
@@ -76,7 +76,7 @@ function SignUpPage() {
                 <div className="w-3/4 relative bg-cover" style={{ backgroundImage: `url(${backgroundImage})` }}>
                     <div className="absolute inset-0 flex flex-col justify-center items-center text-center text-white p-4" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
                         <h1 className="text-3xl font-bold">Student Result Management System</h1>
-                        <p className="text-lg italic mt-2">It's never too late to study</p>
+                        <p className="text-lg italic mt-2">It&apos;s never too late to study</p>
                     </div>
                 </div>
 

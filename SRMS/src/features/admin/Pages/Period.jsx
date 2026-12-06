@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 const Period = () => {
   // Initial schedule data for Grade 5 Section A
@@ -111,7 +111,7 @@ const Period = () => {
 
   return (
     <div className="text-xl font-bold">
-      <h2 className="text-xl mb-4">Manage Students' Schedule</h2>
+      <h2 className="text-xl mb-4">Manage Students&apos; Schedule</h2>
 
       {/* Grade and Section Selection */}
       <div className="mb-4">

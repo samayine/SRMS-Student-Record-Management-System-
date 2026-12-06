@@ -9,7 +9,7 @@ function Performance() {
             Weekly Performance Report from a Teacher
           </h1>
           <p className="mb-4">
-            This week's performance compared to last week's progress:
+            This week&apos;s performance compared to last week&apos;s progress:
           </p>
 
           <h3 className="text-lg font-semibold">Classroom Engagement:</h3>
