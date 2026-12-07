@@ -4,6 +4,7 @@ import { query, withTransaction } from "../db/pool.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { AppError } from "../utils/errors.js";
+import { getTeacherAnalytics } from "../services/analytics.service.js";
 
 const router = Router();
 router.use(requireAuth, requireRole("teacher"));
@@ -39,6 +40,12 @@ const gradesQuerySchema = z.object({
   section: z.string().trim().optional(),
   semester: z.coerce.number().int().min(1).max(2).default(1),
   search: z.string().trim().optional(),
+});
+
+const analyticsQuerySchema = z.object({
+  gradeLevel: z.coerce.number().int().min(1).max(12).optional(),
+  section: z.string().trim().optional(),
+  semester: z.coerce.number().int().min(1).max(2).default(1),
 });
 
 const batchGradesSchema = z.object({
@@ -79,6 +86,20 @@ const performanceNoteSchema = z.object({
       message: "Description cannot exceed 20 words.",
     }),
 });
+
+router.get(
+  "/analytics",
+  validate({ query: analyticsQuerySchema }),
+  async (req, res, next) => {
+    try {
+      const teacher = await getTeacherByUserId(req.user.id);
+      const analytics = await getTeacherAnalytics(teacher, req.validated.query);
+      return res.json(analytics);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
 
 router.get(
   "/grades",

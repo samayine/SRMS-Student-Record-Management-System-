@@ -18,7 +18,7 @@ const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 export async function getStudentContextByUserId(userId) {
   const { rows } = await query(
     `SELECT s.id, s.student_code, s.first_name, s.middle_name, s.last_name,
-            s.dob, s.class_id, c.label AS class_label, u.email
+            TO_CHAR(s.dob, 'YYYY-MM-DD') AS dob, s.class_id, c.label AS class_label, u.email
      FROM students s
      JOIN users u ON u.id = s.user_id
      JOIN classes c ON c.id = s.class_id
@@ -35,7 +35,7 @@ export async function getStudentContextByUserId(userId) {
 export async function getLinkedStudentByParentUserId(parentUserId) {
   const { rows } = await query(
     `SELECT s.id, s.student_code, s.first_name, s.middle_name, s.last_name,
-            s.dob, s.class_id, c.label AS class_label, u.email
+            TO_CHAR(s.dob, 'YYYY-MM-DD') AS dob, s.class_id, c.label AS class_label, u.email
      FROM parent_student ps
      JOIN students s ON s.id = ps.student_id
      JOIN users u ON u.id = s.user_id
@@ -234,4 +234,147 @@ export async function getStudentPayments(studentId) {
     paymentDate: row.payment_date,
     paymentMethod: row.method,
   }));
+}
+
+function scoreToLetterGrade(score) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  if (score >= 50) return "E";
+  return "F";
+}
+
+function scoreToGradePoint(score) {
+  if (score >= 90) return 4.0;
+  if (score >= 85) return 3.7;
+  if (score >= 80) return 3.3;
+  if (score >= 75) return 3.0;
+  if (score >= 70) return 2.7;
+  if (score >= 65) return 2.3;
+  if (score >= 60) return 2.0;
+  if (score >= 50) return 1.0;
+  return 0.0;
+}
+
+/**
+ * Builds a structured transcript payload combining Semester 1 & 2 grades,
+ * overall GPA/average, class rank, and teacher remarks for a student.
+ */
+export async function getStudentReportCard(student) {
+  const [sem1, sem2, remarks, overallRankRows] = await Promise.all([
+    getStudentGradesWithStats(student, 1),
+    getStudentGradesWithStats(student, 2),
+    getStudentPerformanceNotes(student.id),
+    query(
+      `WITH student_totals AS (
+         SELECT s.id AS student_id,
+                COALESCE(AVG(g.test1 + g.assignment + g.test2 + g.final), 0) AS avg_score
+         FROM students s
+         LEFT JOIN grades g ON g.student_id = s.id
+         WHERE s.class_id = $1
+         GROUP BY s.id
+       ),
+       ranked AS (
+         SELECT student_id,
+                RANK() OVER (ORDER BY avg_score DESC) AS rank_pos,
+                COUNT(*) OVER () AS class_size
+         FROM student_totals
+       )
+       SELECT rank_pos::int, class_size::int
+       FROM ranked
+       WHERE student_id = $2`,
+      [student.class_id, student.id]
+    ),
+  ]);
+
+  const subjectMap = new Map();
+  for (const row of sem1.grades) {
+    subjectMap.set(row.subject, {
+      subject: row.subject,
+      semester1: row,
+      semester2: null,
+    });
+  }
+  for (const row of sem2.grades) {
+    const existing = subjectMap.get(row.subject) || {
+      subject: row.subject,
+      semester1: null,
+      semester2: null,
+    };
+    existing.semester2 = row;
+    subjectMap.set(row.subject, existing);
+  }
+
+  const subjects = Array.from(subjectMap.values())
+    .sort((a, b) => a.subject.localeCompare(b.subject))
+    .map((entry) => {
+      const totals = [entry.semester1?.total, entry.semester2?.total].filter(
+        (v) => typeof v === "number"
+      );
+      const average =
+        totals.length > 0
+          ? Number((totals.reduce((sum, v) => sum + v, 0) / totals.length).toFixed(2))
+          : 0;
+      return {
+        ...entry,
+        average,
+        letterGrade: scoreToLetterGrade(average),
+      };
+    });
+
+  const allScores = [...sem1.grades, ...sem2.grades].map((g) => g.total);
+  const overallAverage =
+    allScores.length > 0
+      ? Number((allScores.reduce((sum, v) => sum + v, 0) / allScores.length).toFixed(2))
+      : 0;
+
+  const gpa =
+    allScores.length > 0
+      ? Number(
+          (
+            allScores.reduce((sum, v) => sum + scoreToGradePoint(v), 0) /
+            allScores.length
+          ).toFixed(2)
+        )
+      : 0;
+
+  const overallRank =
+    allScores.length > 0 && overallRankRows.rows[0]
+      ? `${overallRankRows.rows[0].rank_pos}/${overallRankRows.rows[0].class_size}`
+      : "N/A";
+
+  return {
+    student: {
+      id: student.id,
+      studentCode: student.student_code,
+      firstName: student.first_name,
+      middleName: student.middle_name,
+      lastName: student.last_name,
+      fullName: [student.first_name, student.middle_name, student.last_name]
+        .filter(Boolean)
+        .join(" "),
+      dob: student.dob,
+      email: student.email,
+      classLabel: student.class_label,
+    },
+    semesters: {
+      1: sem1,
+      2: sem2,
+    },
+    subjects,
+    summary: {
+      semester1Average: sem1.average,
+      semester2Average: sem2.average,
+      semester1Rank: sem1.rank,
+      semester2Rank: sem2.rank,
+      overallAverage,
+      gpa,
+      letterGrade: allScores.length > 0 ? scoreToLetterGrade(overallAverage) : "N/A",
+      overallRank,
+      totalSubjects: subjects.length,
+      generatedAt: new Date().toISOString(),
+    },
+    remarks,
+  };
 }

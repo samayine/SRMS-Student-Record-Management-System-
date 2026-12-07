@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { AppError } from "../utils/errors.js";
 import { getClassPeriodSchedule } from "../services/academic.service.js";
+import { getAdminAnalytics } from "../services/analytics.service.js";
 
 const router = Router();
 router.use(requireAuth, requireRole("admin"));
@@ -133,6 +134,15 @@ router.get("/overview", async (_req, res, next) => {
         (SELECT COUNT(*)::int FROM exam_schedules) AS "examCount"
     `);
     return res.json(rows[0]);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get("/analytics", async (_req, res, next) => {
+  try {
+    const analytics = await getAdminAnalytics();
+    return res.json(analytics);
   } catch (err) {
     return next(err);
   }

@@ -9,6 +9,7 @@ import {
   getStudentGradesWithStats,
   getStudentOverview,
   getStudentPerformanceNotes,
+  getStudentReportCard,
 } from "../services/academic.service.js";
 
 const router = Router();
@@ -70,6 +71,16 @@ router.get("/performance", async (req, res, next) => {
     const student = await getStudentContextByUserId(req.user.id);
     const notes = await getStudentPerformanceNotes(student.id);
     return res.json({ notes });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get("/report-card", async (req, res, next) => {
+  try {
+    const student = await getStudentContextByUserId(req.user.id);
+    const reportCard = await getStudentReportCard(student);
+    return res.json(reportCard);
   } catch (err) {
     return next(err);
   }
