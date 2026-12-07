@@ -1,42 +1,85 @@
 # Student Record Management System (SRMS)
 
-A full-stack monorepo web application for managing student records, grades, academic schedules, exam timetables, performance feedback, and tuition payments across **Admin**, **Teacher**, **Student**, and **Parent** portals.
+A full-stack monorepo web application for managing student records, assessments, academic schedules, exam timetables, performance remarks, tuition payments, and analytics across **Admin**, **Teacher**, **Student**, and **Parent** portals.
 
-> **Current Status:** Full-stack React + Express + PostgreSQL monorepo with JWT authentication, role-based access control (RBAC), SQL migrations/seeds, and live cross-role persistence.
+## Features
 
-## Architecture
+- **Authentication & Role-Based Access Control (RBAC)**: JWT authentication (`POST /api/v1/auth/login`), parent self-registration linked to an enrolled Student ID, session hydration (`/auth/me`), password updates, and `ProtectedRoute` portal guards.
+- **Admin Portal (`/admin/*`)**:
+  - Live KPIs and interactive SVG analytics charts (tuition fee breakdown, school-wide grade distribution, enrollment by grade level, and subject averages).
+  - Full CRUD for **Students**, **Teachers**, **Payments**, **Exam Schedules**, and **Class Period Schedules**.
+  - **CSV Workflows**: Filtered student roster CSV export and an atomic **Bulk CSV Student Import** modal (`POST /api/v1/admin/students/bulk`) with client-side preview, row-level validation, and downloadable CSV template.
+- **Teacher Portal (`/teacher/dashboard/*`)**:
+  - Subject-scoped analytics dashboard with semester filtering, pass rate/average stats, score distribution histogram, and class comparison chart.
+  - Semester **Grade Input** (`Test 1: 20`, `Assignment: 10`, `Test 2: 20`, `Final: 50`) with a live reactive score histogram and **Export CSV**.
+  - **Exam Schedule** viewer, editable **Weekly Schedule**, and student **Performance Remarks** logger.
+- **Student Portal (`/student/*`)**:
+  - Student overview and upcoming events carousel.
+  - Semester **Grade Results** with a grouped Semester 1 vs. Semester 2 subject comparison chart.
+  - Print-optimized **Report Card** (`/student/report-card`) with `@media print` A4 layout, cumulative GPA/rank, teacher remarks, and one-click **Print / Save as PDF**.
+  - Weekly **Period Schedule**, **Exam Schedule**, and **Performance Remarks**.
+- **Parent Portal (`/parent/*`)**:
+  - Linked child overview, **Grade Results** (with class average/highest comparison and Semester 1 vs. 2 chart), printable **Report Card**, **Exam Schedule**, **Performance Remarks**, and **Tuition Payment** history.
 
-- **Frontend (`frontend/`)**: React 18, Vite 5, Tailwind CSS 3, React Router 6, Framer Motion
-- **Backend (`server/`)**: Node.js 20, Express 4, PostgreSQL (`pg`), JWT (`jsonwebtoken`), `bcryptjs`, `zod` validation, `helmet`, `express-rate-limit`
-- **Database (`docker-compose.yml`)**: PostgreSQL 16 (`srms-postgres` on port `5433`) with SQL migrations (`server/db/migrations/`) and idempotent seed (`server/db/seed.js`)
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend (`frontend/`)** | React 18, Vite 5, Tailwind CSS 3, React Router 6, Framer Motion, React Icons, custom interactive SVG charts |
+| **Backend (`server/`)** | Node.js 20, Express 4, PostgreSQL (`pg`), JWT (`jsonwebtoken`), `bcryptjs`, `zod`, `helmet`, `cors`, `express-rate-limit` |
+| **Database (`docker-compose.yml`)** | PostgreSQL 16 (`srms-postgres` on port `5433`), versioned SQL migrations, idempotent demo seed |
+| **Testing & CI** | `node:test` + `supertest` (API), Vitest + React Testing Library + jsdom (Web), Playwright (E2E), GitHub Actions |
 
 ## Project Structure
 
 ```text
 .
-├── docker-compose.yml        # PostgreSQL 16 local database service
-├── package.json              # Root monorepo orchestration scripts
+├── .github/workflows/ci.yml     # CI pipeline (Postgres 16, lint, API, Vitest, build, Playwright)
+├── docker-compose.yml           # Local PostgreSQL 16 database service
+├── e2e/                         # Playwright end-to-end specs across all 4 portals
+├── playwright.config.js         # Playwright test runner & API/Vite webServer config
+├── package.json                 # Root monorepo orchestration scripts
 ├── server/
 │   ├── db/
-│   │   ├── migrations/       # Versioned SQL schema migrations
-│   │   ├── migrate.js
-│   │   └── seed.js           # Idempotent demo data seeder
+│   │   ├── migrations/          # Versioned SQL schema migrations
+│   │   ├── migrate.js           # SQL migration runner
+│   │   └── seed.js              # Idempotent demo data seeder
 │   ├── src/
-│   │   ├── config/env.js     # Zod-validated environment config
-│   │   ├── db/pool.js        # PostgreSQL pool & transaction helper
-│   │   ├── middleware/       # JWT auth, RBAC, Zod validation, error handler
-│   │   ├── routes/           # /api/v1/{auth,admin,teacher,student,parent,reference}
-│   │   └── services/         # Shared academic & SQL ranking queries
-│   └── tests/                # node:test + supertest integration tests
+│   │   ├── config/env.js        # Zod-validated environment configuration
+│   │   ├── db/pool.js           # PostgreSQL pool & transaction helper
+│   │   ├── middleware/          # JWT auth, RBAC, Zod validation, error handler
+│   │   ├── routes/              # /api/v1/{auth,reference,admin,teacher,student,parent}
+│   │   └── services/            # Academic transcripts, ranking & analytics SQL queries
+│   └── tests/                   # Backend integration tests (auth, RBAC, analytics, bulk CSV)
 └── frontend/
     ├── src/
-    │   ├── components/       # DashboardLayout, ProtectedRoute, academic views, UI badges
-    │   ├── context/          # AuthContext & JWT session hydration
-    │   ├── features/         # Login, Admin, Teacher, Student, Parent portals
-    │   └── services/         # apiClient fetch wrapper
+    │   ├── components/
+    │   │   ├── academic/        # GradeResultsView, ReportCardView, schedules, performance views
+    │   │   ├── auth/            # ProtectedRoute guard & tests
+    │   │   ├── charts/          # Interactive SVG BarChart, DonutChart, ChartCard & tests
+    │   │   ├── layout/          # Responsive DashboardLayout with mobile drawer & print rules
+    │   │   └── ui/              # StatusBadge
+    │   ├── context/             # AuthContext & JWT session management
+    │   ├── features/            # Login, Admin, Teacher, Student, Parent portals
+    │   ├── services/            # apiClient fetch wrapper
+    │   ├── test/                # Vitest + Testing Library setup
+    │   └── utils/               # RFC 4180 CSV parser/exporter with formula-injection protection
     ├── netlify.toml
-    └── vite.config.js        # Dev proxy /api -> http://localhost:4000
+    └── vite.config.js           # Dev proxy (/api -> http://localhost:4000) & Vitest config
 ```
+
+## API Surface
+
+All API endpoints are served under `/api/v1`:
+
+| Namespace | Key Endpoints |
+| :--- | :--- |
+| **Health & Reference** | `GET /health`, `GET /reference/classes`, `GET /reference/subjects` |
+| **Auth** | `POST /auth/login`, `POST /auth/register-parent`, `GET /auth/me`, `PATCH /auth/password` |
+| **Admin** | `GET /admin/overview`, `GET /admin/analytics`, CRUD `/admin/{students,teachers,payments,exams}`, `POST /admin/students/bulk`, `GET/PUT /admin/periods` |
+| **Teacher** | `GET /teacher/analytics`, `GET/PUT /teacher/grades`, `GET /teacher/exams`, `GET/PUT /teacher/schedule`, `POST /teacher/performance` |
+| **Student** | `GET /student/overview`, `GET /student/grades`, `GET /student/report-card`, `GET /student/exams`, `GET /student/periods`, `GET /student/performance` |
+| **Parent** | `GET /parent/overview`, `GET /parent/grades`, `GET /parent/report-card`, `GET /parent/exams`, `GET /parent/performance`, `GET /parent/payments` |
 
 ## Getting Started
 
@@ -48,7 +91,8 @@ A full-stack monorepo web application for managing student records, grades, acad
 ### 1. Install Dependencies
 
 ```bash
-npm --prefix server install
+npm install
+npm --prefix server ci
 npm --prefix frontend ci
 ```
 
@@ -76,30 +120,22 @@ All seeded accounts share the password `Password123!` (or use the **Quick Demo S
 
 | Role | Identifier | Portal Route |
 | :--- | :--- | :--- |
-| Admin | `admin@srms-academy.edu` | `/admin` |
-| Teacher | `teacher@srms-academy.edu` | `/teacher/dashboard` |
-| Student | `ST/4536/7` (or `abebe.kebede@srms-academy.edu`) | `/student` |
-| Parent | `parent@srms-academy.edu` | `/parent` |
+| **Admin** | `admin@srms-academy.edu` | `/admin` |
+| **Teacher** | `teacher@srms-academy.edu` | `/teacher/dashboard` |
+| **Student** | `ST/4536/7` (or `abebe.kebede@srms-academy.edu`) | `/student` |
+| **Parent** | `parent@srms-academy.edu` | `/parent` |
 
-## Verification Scripts
+## Verification & CI
 
 ```bash
 npm run lint      # ESLint across frontend/ and server/
 npm run test:api  # Backend integration tests against PostgreSQL
-npm run test:web  # Frontend Vitest + Testing Library suite
+npm run test:web  # Frontend Vitest + React Testing Library suite
 npm run test:e2e  # Playwright end-to-end tests across all portals
 npm run build     # Production Vite bundle in frontend/dist
 ```
 
-CI runs automatically on pushes and pull requests to `main` via [ci.yml](.github/workflows/ci.yml) with PostgreSQL 16, migrations/seed, ESLint, backend integration tests, Vitest component tests, Vite build, and Playwright E2E tests.
-
-## Roadmap
-
-1. **Milestone 1 (Complete):** Repo hygiene, case-sensitive Linux build fixes, ESLint cleanup, routing/layout repairs, and CRUD/schedule bug fixes.
-2. **Milestone 2 (Complete):** Shared responsive `DashboardLayout` with mobile drawer, Student/Parent component deduplication, shared `StatusBadge`, and live Admin metrics/search.
-3. **Milestone 3 (Complete):** Express + PostgreSQL + JWT monorepo backend, RBAC middleware, cross-role persistence, and frontend `AuthContext` + `ProtectedRoute` wiring.
-4. **Milestone 4 (Complete):** Analytics charts, printable/PDF report cards, CSV import/export, and enhanced reporting.
-5. **Milestone 5 (Complete):** Frontend unit/component tests (Vitest + Testing Library), Playwright E2E tests, and GitHub Actions CI.
+GitHub Actions ([ci.yml](.github/workflows/ci.yml)) runs migrations, seeding, ESLint, backend integration tests, frontend component tests, production build, and Playwright E2E tests automatically on pushes and pull requests to `main`.
 
 ## License
 
