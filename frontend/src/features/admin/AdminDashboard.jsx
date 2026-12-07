@@ -39,22 +39,25 @@ const AdminDashboard = () => {
     outstandingPaymentsCount: 0,
     examCount: 0,
   });
+  const [analytics, setAnalytics] = useState(null);
   const [loadError, setLoadError] = useState("");
 
   const refreshAdminData = useCallback(async () => {
     try {
-      const [ov, st, tc, py, ex] = await Promise.all([
+      const [ov, st, tc, py, ex, an] = await Promise.all([
         apiRequest("/admin/overview"),
         apiRequest("/admin/students"),
         apiRequest("/admin/teachers"),
         apiRequest("/admin/payments"),
         apiRequest("/admin/exams"),
+        apiRequest("/admin/analytics"),
       ]);
       setOverview(ov);
       setStudents(st.students || []);
       setTeachers(tc.teachers || []);
       setPayments(py.payments || []);
       setExamSchedules(ex.examSchedules || []);
+      setAnalytics(an);
       setLoadError("");
     } catch (err) {
       setLoadError(err.message || "Failed to load admin records.");
@@ -87,6 +90,7 @@ const AdminDashboard = () => {
               teacherCount={overview.teacherCount}
               outstandingPaymentsCount={overview.outstandingPaymentsCount}
               examCount={overview.examCount}
+              analytics={analytics}
             />
           }
         />

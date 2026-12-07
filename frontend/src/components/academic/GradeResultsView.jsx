@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { apiRequest } from "../../services/apiClient";
+import BarChart from "../charts/BarChart";
+import ChartCard from "../charts/ChartCard";
 
 /**
- * Shared semester grade breakdown, average, and rank view backed by REST API.
+ * Shared semester grade breakdown, average, rank, and Semester 1 vs 2 comparison view.
  */
 function GradeResultsView({ endpointBase = "/student", showClassComparison = false }) {
   const [selectedSemester, setSelectedSemester] = useState("1");
   const [data, setData] = useState({ grades: [], average: 0, rank: "N/A" });
+  const [reportCard, setReportCard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -37,6 +40,26 @@ function GradeResultsView({ endpointBase = "/student", showClassComparison = fal
       active = false;
     };
   }, [endpointBase, selectedSemester]);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest(`${endpointBase}/report-card`)
+      .then((res) => {
+        if (active) setReportCard(res);
+      })
+      .catch(() => {
+        // Non-blocking: comparison chart degrades gracefully if report-card fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [endpointBase]);
+
+  const comparisonData = (reportCard?.subjects || []).map((item) => ({
+    label: item.subject,
+    sem1: item.semester1?.total ?? 0,
+    sem2: item.semester2?.total ?? 0,
+  }));
 
   return (
     <div className="space-y-6">
@@ -146,6 +169,29 @@ function GradeResultsView({ endpointBase = "/student", showClassComparison = fal
           Average: {Number(data.average || 0).toFixed(2)}%
         </div>
       </div>
+
+      <ChartCard
+        title="Semester 1 vs. Semester 2 Comparison"
+        subtitle="Subject-by-subject score progression across both semesters"
+        badge={
+          reportCard
+            ? `Overall Avg: ${reportCard.summary.overallAverage}% · GPA ${reportCard.summary.gpa.toFixed(2)}`
+            : undefined
+        }
+        isEmpty={comparisonData.length === 0}
+        emptyMessage="Subject comparison chart will appear once grades are recorded."
+      >
+        <BarChart
+          data={comparisonData}
+          series={[
+            { key: "sem1", label: "Semester 1", color: "#2C387E" },
+            { key: "sem2", label: "Semester 2", color: "#0D9488" },
+          ]}
+          maxValue={100}
+          unit="%"
+          ariaLabel="Semester 1 versus Semester 2 subject score comparison"
+        />
+      </ChartCard>
     </div>
   );
 }

@@ -1,6 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { apiRequest } from "../../../services/apiClient";
+import BarChart from "../../../components/charts/BarChart";
+import ChartCard from "../../../components/charts/ChartCard";
+
+const SCORE_BUCKETS = [
+  { label: "90-100", min: 90, max: 100 },
+  { label: "80-89", min: 80, max: 89.999 },
+  { label: "70-79", min: 70, max: 79.999 },
+  { label: "60-69", min: 60, max: 69.999 },
+  { label: "50-59", min: 50, max: 59.999 },
+  { label: "0-49", min: 0, max: 49.999 },
+];
 
 const MAX_SCORES = {
   test1: 20,
@@ -63,6 +74,27 @@ const InputGrade = () => {
 
   const hasComponentError = (student) =>
     Object.entries(MAX_SCORES).some(([key, max]) => student[key] > max);
+
+  const liveHistogram = useMemo(() => {
+    const scored = students.filter((s) => Number(s.total) > 0);
+    const distribution = SCORE_BUCKETS.map((bucket) => ({
+      label: bucket.label,
+      count: scored.filter(
+        (s) => s.total >= bucket.min && s.total <= bucket.max
+      ).length,
+    }));
+    const avg =
+      scored.length > 0
+        ? Number(
+            (
+              scored.reduce((sum, s) => sum + Number(s.total || 0), 0) /
+              scored.length
+            ).toFixed(1)
+          )
+        : 0;
+    const passCount = scored.filter((s) => s.total >= 50).length;
+    return { scoredCount: scored.length, distribution, avg, passCount };
+  }, [students]);
 
   const handleSubmit = async () => {
     if (students.length === 0) return;
@@ -252,6 +284,26 @@ const InputGrade = () => {
         >
           {notification}
         </div>
+      )}
+
+      {!loading && students.length > 0 && (
+        <ChartCard
+          title="Live Class Score Histogram"
+          subtitle={`Reflects current filtered view (${students.length} student${students.length === 1 ? "" : "s"}, updates as you edit)`}
+          badge={
+            liveHistogram.scoredCount > 0
+              ? `Avg: ${liveHistogram.avg}% · ${liveHistogram.passCount}/${liveHistogram.scoredCount} Pass`
+              : "No non-zero scores"
+          }
+          isEmpty={liveHistogram.scoredCount === 0}
+          emptyMessage="Enter scores above to preview the live score distribution."
+        >
+          <BarChart
+            data={liveHistogram.distribution}
+            series={[{ key: "count", label: "Students", color: "#0D9488" }]}
+            ariaLabel="Live class score distribution histogram"
+          />
+        </ChartCard>
       )}
     </div>
   );
