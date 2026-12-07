@@ -24,6 +24,13 @@ const studentInputSchema = z.object({
   studentCode: z.string().trim().optional(),
 });
 
+const bulkStudentsSchema = z.object({
+  students: z
+    .array(studentInputSchema)
+    .min(1, "At least one student row is required.")
+    .max(500, "Cannot import more than 500 students in a single request."),
+});
+
 const teacherInputSchema = z.object({
   firstName: z.string().trim().min(1),
   middleName: z.string().trim().optional().default(""),
@@ -172,57 +179,206 @@ router.get("/students", async (_req, res, next) => {
   }
 });
 
+async function generateStudentCode(client, gradeLevel, reservedCodes = new Set()) {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const candidate = `ST/${Math.floor(1000 + Math.random() * 9000)}/${gradeLevel}`;
+    if (reservedCodes.has(candidate.toLowerCase())) continue;
+    const { rows } = await client.query(
+      "SELECT 1 FROM students WHERE LOWER(student_code) = LOWER($1) LIMIT 1",
+      [candidate]
+    );
+    if (rows.length === 0) {
+      reservedCodes.add(candidate.toLowerCase());
+      return candidate;
+    }
+  }
+  throw new AppError(500, "CODE_GENERATION_FAILED", "Could not generate a unique student code.");
+}
+
+async function createStudentRecord(client, data, passwordHash, reservedCodes = new Set()) {
+  const cls = await resolveClass(client, {
+    classId: data.classId,
+    studentClass: data.studentClass,
+  });
+  const fullName = `${data.firstName} ${data.middleName}`.trim();
+
+  const { rows: userRows } = await client.query(
+    `INSERT INTO users (email, password_hash, role, full_name)
+     VALUES (LOWER($1), $2, 'student', $3)
+     RETURNING id, email`,
+    [data.email, passwordHash, fullName]
+  );
+
+  const code = data.studentCode
+    ? data.studentCode
+    : await generateStudentCode(client, cls.grade_level, reservedCodes);
+
+  const { rows: studentRows } = await client.query(
+    `INSERT INTO students (user_id, student_code, first_name, middle_name, last_name, dob, class_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING id, student_code AS "Student_Id", first_name AS "firstName",
+               middle_name AS "middleName", last_name AS "lastName",
+               TO_CHAR(dob, 'YYYY-MM-DD') AS dob`,
+    [
+      userRows[0].id,
+      code,
+      data.firstName,
+      data.middleName,
+      data.lastName,
+      data.dob,
+      cls.id,
+    ]
+  );
+
+  return {
+    ...studentRows[0],
+    email: userRows[0].email,
+    classId: cls.id,
+    studentClass: cls.label,
+  };
+}
+
 router.post(
   "/students",
   validate({ body: studentInputSchema }),
   async (req, res, next) => {
     try {
       const data = req.validated.body;
-      const created = await withTransaction(async (client) => {
-        const cls = await resolveClass(client, {
-          classId: data.classId,
-          studentClass: data.studentClass,
-        });
-        const passwordHash = await bcrypt.hash("Password123!", DEFAULT_DEMO_PASSWORD_HASH_ROUNDS);
-        const fullName = `${data.firstName} ${data.middleName}`.trim();
-
-        const { rows: userRows } = await client.query(
-          `INSERT INTO users (email, password_hash, role, full_name)
-           VALUES (LOWER($1), $2, 'student', $3)
-           RETURNING id, email`,
-          [data.email, passwordHash, fullName]
-        );
-
-        const code =
-          data.studentCode ||
-          `ST/${Math.floor(1000 + Math.random() * 9000)}/${cls.grade_level}`;
-
-        const { rows: studentRows } = await client.query(
-          `INSERT INTO students (user_id, student_code, first_name, middle_name, last_name, dob, class_id)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           RETURNING id, student_code AS "Student_Id", first_name AS "firstName",
-                     middle_name AS "middleName", last_name AS "lastName",
-                     TO_CHAR(dob, 'YYYY-MM-DD') AS dob`,
-          [
-            userRows[0].id,
-            code,
-            data.firstName,
-            data.middleName,
-            data.lastName,
-            data.dob,
-            cls.id,
-          ]
-        );
-
-        return {
-          ...studentRows[0],
-          email: userRows[0].email,
-          classId: cls.id,
-          studentClass: cls.label,
-        };
-      });
+      const passwordHash = await bcrypt.hash("Password123!", DEFAULT_DEMO_PASSWORD_HASH_ROUNDS);
+      const created = await withTransaction((client) =>
+        createStudentRecord(client, data, passwordHash)
+      );
 
       return res.status(201).json({ student: created });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.post(
+  "/students/bulk",
+  validate({ body: bulkStudentsSchema }),
+  async (req, res, next) => {
+    try {
+      const { students } = req.validated.body;
+      const validationErrors = [];
+      const seenEmails = new Map();
+      const seenCodes = new Map();
+
+      students.forEach((row, index) => {
+        const rowNum = index + 1;
+        const emailLower = row.email.toLowerCase();
+        if (seenEmails.has(emailLower)) {
+          validationErrors.push({
+            row: rowNum,
+            field: "email",
+            message: `Duplicate email "${row.email}" (already appears on row ${seenEmails.get(emailLower)}).`,
+          });
+        } else {
+          seenEmails.set(emailLower, rowNum);
+        }
+
+        if (row.studentCode) {
+          const codeLower = row.studentCode.toLowerCase();
+          if (seenCodes.has(codeLower)) {
+            validationErrors.push({
+              row: rowNum,
+              field: "studentCode",
+              message: `Duplicate student ID "${row.studentCode}" (already appears on row ${seenCodes.get(codeLower)}).`,
+            });
+          } else {
+            seenCodes.set(codeLower, rowNum);
+          }
+        }
+
+        if (!row.classId && !row.studentClass) {
+          validationErrors.push({
+            row: rowNum,
+            field: "studentClass",
+            message: "Class (e.g. Grade 7B) is required.",
+          });
+        } else if (row.studentClass) {
+          const match = row.studentClass.match(/(\d+)\s*([A-Za-z])?/);
+          const parsedGrade = match ? parseInt(match[1], 10) : null;
+          if (!parsedGrade || parsedGrade < 1 || parsedGrade > 12) {
+            validationErrors.push({
+              row: rowNum,
+              field: "studentClass",
+              message: `Invalid class "${row.studentClass}" (grade must be 1-12).`,
+            });
+          }
+        }
+      });
+
+      if (validationErrors.length > 0) {
+        throw new AppError(
+          400,
+          "BULK_VALIDATION_FAILED",
+          "One or more student rows failed validation.",
+          validationErrors
+        );
+      }
+
+      const emailList = Array.from(seenEmails.keys());
+      const codeList = Array.from(seenCodes.keys());
+
+      const [existingEmailsRes, existingCodesRes] = await Promise.all([
+        query(
+          "SELECT LOWER(email) AS email FROM users WHERE LOWER(email) = ANY($1::text[])",
+          [emailList]
+        ),
+        codeList.length > 0
+          ? query(
+              "SELECT LOWER(student_code) AS code FROM students WHERE LOWER(student_code) = ANY($1::text[])",
+              [codeList]
+            )
+          : Promise.resolve({ rows: [] }),
+      ]);
+
+      const conflictErrors = [];
+      for (const r of existingEmailsRes.rows) {
+        conflictErrors.push({
+          row: seenEmails.get(r.email),
+          field: "email",
+          message: `Email "${r.email}" is already registered.`,
+        });
+      }
+      for (const r of existingCodesRes.rows) {
+        conflictErrors.push({
+          row: seenCodes.get(r.code),
+          field: "studentCode",
+          message: `Student ID "${r.code}" is already assigned.`,
+        });
+      }
+
+      if (conflictErrors.length > 0) {
+        conflictErrors.sort((a, b) => a.row - b.row);
+        throw new AppError(
+          409,
+          "BULK_CONFLICT",
+          "One or more rows conflict with existing student records.",
+          conflictErrors
+        );
+      }
+
+      const passwordHash = await bcrypt.hash("Password123!", DEFAULT_DEMO_PASSWORD_HASH_ROUNDS);
+      const reservedCodes = new Set(codeList);
+
+      const createdStudents = await withTransaction(async (client) => {
+        const created = [];
+        for (const row of students) {
+          created.push(
+            await createStudentRecord(client, row, passwordHash, reservedCodes)
+          );
+        }
+        return created;
+      });
+
+      return res.status(201).json({
+        importedCount: createdStudents.length,
+        students: createdStudents,
+      });
     } catch (err) {
       return next(err);
     }
