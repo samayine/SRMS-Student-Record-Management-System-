@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FaSearch } from "react-icons/fa";
+import { FaDownload, FaSearch } from "react-icons/fa";
 import { apiRequest } from "../../../services/apiClient";
 import BarChart from "../../../components/charts/BarChart";
 import ChartCard from "../../../components/charts/ChartCard";
+import { downloadCsv } from "../../../utils/csv";
 
 const SCORE_BUCKETS = [
   { label: "90-100", min: 90, max: 100 },
@@ -130,6 +131,38 @@ const InputGrade = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleExportCsv = () => {
+    if (students.length === 0) return;
+    const slug = (subjectName || "subject").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    downloadCsv({
+      filename: `grades-${slug}-semester-${selectedSemester}.csv`,
+      headers: [
+        "Student ID",
+        "Student Name",
+        "Class",
+        "Subject",
+        "Semester",
+        "Test 1 (20)",
+        "Assignment (10)",
+        "Test 2 (20)",
+        "Final (50)",
+        "Total (100)",
+      ],
+      rows: students.map((student) => [
+        student.idNumber,
+        student.name,
+        `Grade ${student.classGrade}${student.section}`,
+        subjectName || "General",
+        `Semester ${selectedSemester}`,
+        student.test1,
+        student.assignment,
+        student.test2,
+        student.final,
+        student.total,
+      ]),
+    });
   };
 
   return (
@@ -263,7 +296,16 @@ const InputGrade = () => {
         </table>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-3">
+        <button
+          type="button"
+          disabled={loading || students.length === 0}
+          onClick={handleExportCsv}
+          className="inline-flex items-center gap-2 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 px-4 py-2.5 rounded-lg text-sm font-medium disabled:opacity-50"
+        >
+          <FaDownload className="text-xs" />
+          <span>Export CSV</span>
+        </button>
         <button
           type="button"
           disabled={saving || loading || students.length === 0}

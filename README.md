@@ -94,7 +94,7 @@ npm run build     # Production Vite bundle in frontend/dist
 1. **Milestone 1 (Complete):** Repo hygiene, case-sensitive Linux build fixes, ESLint cleanup, routing/layout repairs, and CRUD/schedule bug fixes.
 2. **Milestone 2 (Complete):** Shared responsive `DashboardLayout` with mobile drawer, Student/Parent component deduplication, shared `StatusBadge`, and live Admin metrics/search.
 3. **Milestone 3 (Complete):** Express + PostgreSQL + JWT monorepo backend, RBAC middleware, cross-role persistence, and frontend `AuthContext` + `ProtectedRoute` wiring.
-4. **Milestone 4:** Analytics charts, printable/PDF report cards, CSV import/export, and enhanced reporting.
+4. **Milestone 4 (Complete):** Analytics charts, printable/PDF report cards, CSV import/export, and enhanced reporting.
 5. **Milestone 5:** Frontend unit/component tests (Vitest + Testing Library), Playwright E2E tests, and GitHub Actions CI.
 
 ## License

@@ -1,14 +1,17 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import { FaEdit, FaSearch, FaTrash } from "react-icons/fa";
+import { FaDownload, FaEdit, FaFileUpload, FaSearch, FaTrash } from "react-icons/fa";
 import { apiRequest } from "../../../services/apiClient";
+import { downloadCsv } from "../../../utils/csv";
 import AddStudentForm from "../Components/AddStudentForm";
+import BulkImportStudentsModal from "../Components/BulkImportStudentsModal";
 
 const ManageStudents = ({ students, onRefresh }) => {
   const [editingStudent, setEditingStudent] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
 
   const handleSaveStudent = async (formData) => {
     setSaving(true);
@@ -60,19 +63,63 @@ const ManageStudents = ({ students, onRefresh }) => {
     );
   });
 
+  const handleExportStudentsCsv = () => {
+    if (visibleStudents.length === 0) return;
+    downloadCsv({
+      filename: "srms-students-roster.csv",
+      headers: [
+        "Student ID",
+        "First Name",
+        "Middle Name",
+        "Last Name",
+        "Date of Birth",
+        "Email",
+        "Class",
+      ],
+      rows: visibleStudents.map((student) => [
+        student.Student_Id,
+        student.firstName,
+        student.middleName,
+        student.lastName,
+        student.dob,
+        student.email,
+        student.studentClass,
+      ]),
+    });
+  };
+
   return (
     <div className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-xl font-bold text-gray-900">Manage Students</h2>
-        <div className="relative w-full sm:w-72">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by name, ID, or class..."
-            className="w-full border border-gray-300 rounded-lg py-2 pl-9 pr-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by name, ID, or class..."
+              className="w-full border border-gray-300 rounded-lg py-2 pl-9 pr-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
+          </div>
+          <button
+            type="button"
+            onClick={handleExportStudentsCsv}
+            disabled={visibleStudents.length === 0}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
+          >
+            <FaDownload className="text-xs" />
+            <span>Export CSV</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setBulkModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-custom-blue text-white text-sm font-medium hover:opacity-95"
+          >
+            <FaFileUpload className="text-xs" />
+            <span>Bulk Import</span>
+          </button>
         </div>
       </div>
 
@@ -146,6 +193,12 @@ const ManageStudents = ({ students, onRefresh }) => {
           </tbody>
         </table>
       </div>
+
+      <BulkImportStudentsModal
+        isOpen={bulkModalOpen}
+        onClose={() => setBulkModalOpen(false)}
+        onImported={onRefresh}
+      />
     </div>
   );
 };
