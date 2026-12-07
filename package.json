@@ -10,6 +10,7 @@
     "dev:web": "npm --prefix frontend run dev",
     "lint": "npm --prefix frontend run lint && npm --prefix server run lint",
     "test:api": "npm --prefix server test",
+    "test:web": "npm --prefix frontend test",
     "build": "npm --prefix frontend run build"
   }
 }
