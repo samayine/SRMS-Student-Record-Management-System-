@@ -11,6 +11,10 @@
     "lint": "npm --prefix frontend run lint && npm --prefix server run lint",
     "test:api": "npm --prefix server test",
     "test:web": "npm --prefix frontend test",
+    "test:e2e": "playwright test",
     "build": "npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }
