@@ -86,8 +86,12 @@ All seeded accounts share the password `Password123!` (or use the **Quick Demo S
 ```bash
 npm run lint      # ESLint across frontend/ and server/
 npm run test:api  # Backend integration tests against PostgreSQL
+npm run test:web  # Frontend Vitest + Testing Library suite
+npm run test:e2e  # Playwright end-to-end tests across all portals
 npm run build     # Production Vite bundle in frontend/dist
 ```
+
+CI runs automatically on pushes and pull requests to `main` via [ci.yml](.github/workflows/ci.yml) with PostgreSQL 16, migrations/seed, ESLint, backend integration tests, Vitest component tests, Vite build, and Playwright E2E tests.
 
 ## Roadmap
 
@@ -95,7 +99,7 @@ npm run build     # Production Vite bundle in frontend/dist
 2. **Milestone 2 (Complete):** Shared responsive `DashboardLayout` with mobile drawer, Student/Parent component deduplication, shared `StatusBadge`, and live Admin metrics/search.
 3. **Milestone 3 (Complete):** Express + PostgreSQL + JWT monorepo backend, RBAC middleware, cross-role persistence, and frontend `AuthContext` + `ProtectedRoute` wiring.
 4. **Milestone 4 (Complete):** Analytics charts, printable/PDF report cards, CSV import/export, and enhanced reporting.
-5. **Milestone 5:** Frontend unit/component tests (Vitest + Testing Library), Playwright E2E tests, and GitHub Actions CI.
+5. **Milestone 5 (Complete):** Frontend unit/component tests (Vitest + Testing Library), Playwright E2E tests, and GitHub Actions CI.
 
 ## License
 
