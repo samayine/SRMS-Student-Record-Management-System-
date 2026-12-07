@@ -5,10 +5,12 @@ import {
   FaCalendarAlt,
   FaClock,
   FaChartLine,
+  FaFileAlt,
   FaInfoCircle,
 } from "react-icons/fa";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import GradeResultsView from "../../components/academic/GradeResultsView";
+import ReportCardView from "../../components/academic/ReportCardView";
 import WeeklyPeriodView from "../../components/academic/WeeklyPeriodView";
 import ExamScheduleView from "../../components/academic/ExamScheduleView";
 import PerformanceReportView from "../../components/academic/PerformanceReportView";
@@ -21,6 +23,7 @@ import Dashboard from "./Pages/Dashboard";
 const STUDENT_NAV_ITEMS = [
   { to: "/student", label: "Dashboard", icon: FaHome, end: true },
   { to: "/student/grade", label: "Grade Result", icon: FaClipboard },
+  { to: "/student/report-card", label: "Report Card", icon: FaFileAlt },
   { to: "/student/period", label: "Period", icon: FaCalendarAlt },
   { to: "/student/exams", label: "Exam Schedule", icon: FaClock },
   { to: "/student/performance", label: "Performance", icon: FaChartLine },
@@ -42,6 +45,10 @@ function StudentDashboard() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/grade" element={<GradeResultsView endpointBase="/student" />} />
+        <Route
+          path="/report-card"
+          element={<ReportCardView endpointBase="/student" />}
+        />
         <Route path="/period" element={<WeeklyPeriodView />} />
         <Route path="/exams" element={<ExamScheduleView endpointBase="/student" />} />
         <Route

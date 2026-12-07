@@ -161,15 +161,15 @@ function DashboardLayout({
   );
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="min-h-screen bg-gray-100 flex print:bg-white print:block">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-20">
+      <aside className="hidden lg:block lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 z-20 print:hidden">
         {renderNavContent()}
       </aside>
 
       {/* Mobile slide-over drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden flex">
+        <div className="fixed inset-0 z-40 lg:hidden flex print:hidden">
           <div
             className="fixed inset-0 bg-black/40"
             onClick={() => setDrawerOpen(false)}
@@ -182,9 +182,9 @@ function DashboardLayout({
       )}
 
       {/* Main content area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 min-h-screen">
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0 min-h-screen print:pl-0 print:min-h-0">
         <header
-          className={`sticky top-0 z-10 h-16 bg-white ${theme.headerBorder} px-4 sm:px-6 flex items-center justify-between gap-4`}
+          className={`sticky top-0 z-10 h-16 bg-white ${theme.headerBorder} px-4 sm:px-6 flex items-center justify-between gap-4 print:hidden`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -223,7 +223,7 @@ function DashboardLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
       </div>
     </div>
   );

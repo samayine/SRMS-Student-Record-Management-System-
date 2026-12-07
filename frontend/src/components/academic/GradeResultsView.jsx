@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
+import { Link } from "react-router-dom";
+import { FaPrint } from "react-icons/fa";
 import { apiRequest } from "../../services/apiClient";
 import BarChart from "../charts/BarChart";
 import ChartCard from "../charts/ChartCard";
@@ -71,22 +73,32 @@ function GradeResultsView({ endpointBase = "/student", showClassComparison = fal
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor="semester-select"
-            className="text-sm font-medium text-gray-700"
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="semester-select"
+              className="text-sm font-medium text-gray-700"
+            >
+              Semester
+            </label>
+            <select
+              id="semester-select"
+              value={selectedSemester}
+              onChange={(e) => setSelectedSemester(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-1.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+            </select>
+          </div>
+
+          <Link
+            to={`${endpointBase}/report-card`}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-custom-blue text-white text-sm font-medium hover:opacity-95 transition-opacity"
           >
-            Semester
-          </label>
-          <select
-            id="semester-select"
-            value={selectedSemester}
-            onChange={(e) => setSelectedSemester(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-1.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="1">Semester 1</option>
-            <option value="2">Semester 2</option>
-          </select>
+            <FaPrint className="text-xs" />
+            <span>Report Card</span>
+          </Link>
         </div>
       </div>
 

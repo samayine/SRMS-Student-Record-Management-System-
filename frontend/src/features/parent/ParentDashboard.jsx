@@ -4,11 +4,13 @@ import {
   FaClipboard,
   FaCalendarAlt,
   FaChartLine,
+  FaFileAlt,
   FaMoneyCheckAlt,
   FaInfoCircle,
 } from "react-icons/fa";
 import DashboardLayout from "../../components/layout/DashboardLayout";
 import GradeResultsView from "../../components/academic/GradeResultsView";
+import ReportCardView from "../../components/academic/ReportCardView";
 import ExamScheduleView from "../../components/academic/ExamScheduleView";
 import PerformanceReportView from "../../components/academic/PerformanceReportView";
 import SchoolAboutView from "../../components/academic/SchoolAboutView";
@@ -21,6 +23,7 @@ import PaymentStatus from "./Pages/PaymentStatus";
 const PARENT_NAV_ITEMS = [
   { to: "/parent", label: "Dashboard", icon: FaHome, end: true },
   { to: "/parent/grade", label: "Grade Result", icon: FaClipboard },
+  { to: "/parent/report-card", label: "Report Card", icon: FaFileAlt },
   { to: "/parent/exams", label: "Exam Schedule", icon: FaCalendarAlt },
   { to: "/parent/performance", label: "Performance", icon: FaChartLine },
   { to: "/parent/paymentstatus", label: "Payment Status", icon: FaMoneyCheckAlt },
@@ -44,6 +47,10 @@ function ParentDashboard() {
         <Route
           path="/grade"
           element={<GradeResultsView endpointBase="/parent" showClassComparison />}
+        />
+        <Route
+          path="/report-card"
+          element={<ReportCardView endpointBase="/parent" />}
         />
         <Route path="/exams" element={<ExamScheduleView endpointBase="/parent" />} />
         <Route
