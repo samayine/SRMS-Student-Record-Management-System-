@@ -81,8 +81,15 @@ describe("Analytics & Report Card API", () => {
     assert.equal(res.body.payments.byStatus.length, 3);
     const statuses = res.body.payments.byStatus.map((s) => s.status);
     assert.deepEqual(statuses, ["Paid", "Pending", "Unpaid"]);
-    assert.ok(res.body.payments.totalCollected >= 400);
-    assert.ok(res.body.payments.totalOutstanding >= 350);
+    assert.ok(res.body.payments.totalRecords >= 4);
+    const paidRow = res.body.payments.byStatus.find((s) => s.status === "Paid");
+    const pendingRow = res.body.payments.byStatus.find((s) => s.status === "Pending");
+    const unpaidRow = res.body.payments.byStatus.find((s) => s.status === "Unpaid");
+    assert.equal(res.body.payments.totalCollected, paidRow.totalAmount);
+    assert.equal(
+      res.body.payments.totalOutstanding,
+      Number((pendingRow.totalAmount + unpaidRow.totalAmount).toFixed(2))
+    );
     assert.equal(
       res.body.payments.totalAmount,
       Number(
